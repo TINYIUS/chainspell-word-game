@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chainspell — a word-chain game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- How to play / title screen (also the cover screenshot) -->
+  <section id="screen-howto" class="screen">
+    <div class="card">
+      <h1 class="logo">⛓ CHAINSPELL</h1>
+      <p class="tagline">Spell a word. Its last letter starts the next one. Keep the chain alive.</p>
+      <div class="rules">
+        <h2>How to play</h2>
+        <ol>
+          <li><b>Spell words</b> from your 8-letter rack — click tiles or type. Words are 3+ letters.</li>
+          <li><b>The chain rule:</b> after your first word, every word must <b>start with the last letter</b> of the word before it. <span class="demo">CAT → TIGER → RAIN</span></li>
+          <li><b>Bloom:</b> played tiles are replaced with fresh letters — the chain letter always blooms back into your rack.</li>
+          <li><b>Score:</b> letter values × word length, plus a growing chain bonus. Reach <b>150 points in 120 seconds</b> to become Chain Master.</li>
+        </ol>
+        <p class="controls"><b>Controls:</b> type or click letters · <kbd>Enter</kbd> submit · <kbd>Backspace</kbd> undo · <kbd>H</kbd> hint (3 per game) · <kbd>S</kbd> shuffle</p>
+      </div>
+      <button id="btn-start" class="big-btn">Start weaving →</button>
+      <p class="foot">Original word game · no network · sound on 🔊</p>
+    </div>
+  </section>
+
+  <!-- Play screen -->
+  <section id="screen-play" class="screen hidden">
+    <header class="hud">
+      <div class="hud-box"><span class="hud-label">TIME</span><span id="hud-time" class="hud-val">2:00</span></div>
+      <div class="hud-box"><span class="hud-label">SCORE</span><span id="hud-score" class="hud-val">0</span><span id="hud-target" class="hud-sub">/ 150</span></div>
+      <div class="hud-box"><span class="hud-label">CHAIN</span><span id="hud-chain" class="hud-val">×1</span></div>
+      <div class="hud-box"><span class="hud-label">WORDS</span><span id="hud-words" class="hud-val">0</span></div>
+    </header>
+    <div id="target-bar"><div id="target-fill"></div></div>
+
+    <div id="chain-banner">
+      <span id="chain-prompt">First word: any word, 3+ letters.</span>
+      <span id="chain-letter" class="chain-letter hidden"></span>
+    </div>
+
+    <div id="tray" class="tray" aria-label="current word"></div>
+    <div id="feedback" class="feedback">Spell your first word!</div>
+
+    <div id="rack" class="rack" aria-label="letter rack"></div>
+
+    <div class="actions">
+      <button id="btn-submit" class="btn primary">Submit ⏎</button>
+      <button id="btn-clear" class="btn">Clear</button>
+      <button id="btn-shuffle" class="btn">Shuffle (S)</button>
+      <button id="btn-hint" class="btn">Hint (H) · <span id="hint-count">3</span></button>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h3>Word log</h3>
+        <ol id="word-log" class="word-log"><li class="empty">No words yet — start the chain!</li></ol>
+      </div>
+      <div class="panel">
+        <h3>Best word</h3>
+        <p id="best-word" class="best-word">—</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- End screen -->
+  <section id="screen-end" class="screen hidden">
+    <div class="card">
+      <h1 id="end-title">Time!</h1>
+      <p id="end-grade" class="grade">—</p>
+      <div class="results">
+        <div class="res"><span class="res-label">Final score</span><span id="end-score" class="res-val">0</span></div>
+        <div class="res"><span class="res-label">Words spelled</span><span id="end-words" class="res-val">0</span></div>
+        <div class="res"><span class="res-label">Longest chain</span><span id="end-chain" class="res-val">0</span></div>
+        <div class="res"><span class="res-label">Best word</span><span id="end-best" class="res-val">—</span></div>
+      </div>
+      <ol id="end-log" class="word-log"></ol>
+      <button id="btn-again" class="big-btn">Play again ↻</button>
+      <p class="foot">Tip: long words and long chains pay best — a 6-letter word on chain ×5 is worth a fortune.</p>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
