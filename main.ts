@@ -5,10 +5,12 @@
 // this file to /output and writes /output/dossier.json, the summary the judge
 // reads, with the vendored make.fun library. Chainspell: spell words from an
 // 8-letter rack; every word after the first must start with the last letter
-// of the word before it, played tiles bloom back as fresh letters, and the
-// chain bonus grows with every link. Score 150 points in 120 seconds to
-// become Chain Master. Screenshots in screenshots/ are real renders of the
-// game's own code (the first by name is the cover).
+// of the word before it, played tiles bloom back as fresh letters, the chain
+// multiplier grows in tiers (x2 Kindled, x3 Blazing, x4 Inferno), the Rune
+// tile doubles a letter, and three quests per game pay bonus points. Score
+// 150 points in 120 seconds to become Chain Master. Screenshots in
+// screenshots/ are real renders of the game's own code (the first by name
+// is the cover).
 //
 // Serve it locally with a static server over game/, then open index.html.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

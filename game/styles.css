@@ -28,17 +28,17 @@ body {
   border: 2px solid #ead9a8;
   border-radius: 16px;
   box-shadow: var(--shadow);
-  padding: 28px 34px;
-  margin-top: 26px;
+  padding: 20px 30px;
+  margin-top: 10px;
 }
 .logo {
-  font-size: 52px; margin: 0; letter-spacing: 4px; text-align: center;
+  font-size: 44px; margin: 0; letter-spacing: 4px; text-align: center;
   color: var(--accent-dark);
 }
-.tagline { text-align: center; font-size: 19px; margin: 8px 0 20px; color: #5b4a35; }
-.rules { background: #fbf1d3; border-radius: 12px; padding: 14px 22px; }
+.tagline { text-align: center; font-size: 17px; margin: 6px 0 14px; color: #5b4a35; }
+.rules { background: #fbf1d3; border-radius: 12px; padding: 12px 20px; }
 .rules h2 { margin: 4px 0 8px; font-size: 21px; }
-.rules ol { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.65; }
+.rules ol { margin: 0; padding-left: 22px; font-size: 16px; line-height: 1.5; }
 .demo { background: #fde68a; padding: 1px 8px; border-radius: 6px; font-weight: bold; letter-spacing: 1px; }
 .controls { font-size: 15px; margin: 12px 0 0; }
 .controls kbd {
@@ -46,7 +46,7 @@ body {
   border-radius: 4px; padding: 0 6px; font-family: inherit;
 }
 .big-btn {
-  display: block; margin: 22px auto 6px; padding: 14px 44px;
+  display: block; margin: 14px auto 4px; padding: 12px 40px;
   font-size: 22px; font-weight: bold; font-family: inherit;
   background: var(--accent); color: #fff; border: none; border-radius: 12px;
   cursor: pointer; box-shadow: 0 3px 0 var(--accent-dark);
@@ -139,8 +139,7 @@ body {
 .best-word { font-size: 24px; font-weight: bold; margin: 0; color: var(--accent-dark); }
 
 /* End screen */
-.grade { text-align: center; font-size: 30px; font-weight: bold; color: var(--accent-dark); margin: 4px 0 14px; }
-.results { display: flex; gap: 12px; margin-bottom: 14px; }
+.grade { text-align: center; font-size: 30px; font-weight: bold; color: var(--accent-dark); margin: 4px 0 14px; }.results { display: flex; gap: 12px; margin-bottom: 14px; }
 .res {
   flex: 1; text-align: center; background: #fbf1d3; border-radius: 12px; padding: 12px 6px;
 }
@@ -148,3 +147,36 @@ body {
 .res-val { font-size: 28px; font-weight: bold; }
 #end-title { text-align: center; font-size: 40px; margin: 0; }
 #end-log { max-height: 150px; }
+
+/* Rune tile: glowing ★ tile, worth double its letter value. */
+.tile.rune {
+  background: linear-gradient(160deg, #fef3c7, #fde68a);
+  border-color: var(--gold);
+  box-shadow: 0 3px 0 #d97706, 0 0 12px rgba(245, 158, 11, 0.55);
+}
+.tile.rune .val { color: var(--accent-dark); font-weight: bold; }
+.rune-star {
+  position: absolute; left: 4px; top: 1px; font-size: 15px; color: var(--accent-dark);
+}
+
+/* Quest bar */
+#quest-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff7e0; border: 2px solid #f59e0b; border-radius: 12px;
+  padding: 8px 14px; font-size: 17px; margin: 8px 0 12px;
+}
+.quest-label {
+  background: var(--gold); color: #fff; font-weight: bold; font-size: 13px;
+  letter-spacing: 1px; padding: 3px 9px; border-radius: 7px; white-space: nowrap;
+}
+.quest-text { flex: 1; font-weight: bold; color: var(--accent-dark); }
+.quest-bonus { color: var(--green); font-weight: bold; white-space: nowrap; }
+
+/* Live score preview under the tray */
+.preview { text-align: center; font-size: 17px; min-height: 26px; margin: 6px 0 2px; color: var(--muted); }
+.preview.good { color: var(--green); font-weight: bold; }
+.preview.bad { color: var(--red); font-weight: bold; }
+
+/* Chain letter pulses so the eye lands on it */
+.chain-letter { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 3px #fde68a, 0 0 22px rgba(245, 158, 11, 0.9); } }

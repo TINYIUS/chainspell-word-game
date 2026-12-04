@@ -1,9 +1,11 @@
-// Chainspell — the game state machine: rack, chain rule, submit, hints,
-// timer, and the end of the round. No DOM here except through render.js.
+// Chainspell — the game state machine: rack, chain rule, chain tiers, Rune
+// tile, quests, submit, hints, timer, and the end of the round. No DOM here
+// except through render.js.
 import { GAME_SECONDS, HINTS_PER_GAME, MIN_WORD, TARGET_SCORE } from './config.js';
 import { findWords, isWord } from './words.js';
 import { Rack } from './rack.js';
 import { scoreWord } from './scoring.js';
+import { drawQuests } from './quests.js';
 import { Sound } from './audio.js';
 import { mulberry32 } from './random.js';
 import * as view from './render.js';
@@ -24,6 +26,9 @@ export class Game {
     this.longestChain = 0;
     this.chainLetter = null; // next word must start with this
     this.log = [];
+    this.quests = drawQuests(this.rng);
+    this.questIndex = 0;
+    this.questsDone = 0;
     this.hintsLeft = HINTS_PER_GAME;
     this.timeLeft = GAME_SECONDS;
     this.target = TARGET_SCORE;
@@ -33,6 +38,11 @@ export class Game {
 
   currentWord() {
     return this.picked.map((i) => this.rack.tiles[i]).join('');
+  }
+
+  /** True when the word being built uses the ★ Rune tile. */
+  runeUsed() {
+    return this.picked.includes(this.rack.runeIndex);
   }
 
   pick(index) {
@@ -83,9 +93,30 @@ export class Game {
     }
     this.hintsLeft -= 1;
     const word = options[0];
-    view.feedback(`Hint: try “${word}” (+${scoreWord(word, this.chain + 1).total} pts)`, 'good');
+    // The hint prices the word the way the player can best play it: with
+    // the Rune tile, when the word holds the Rune's letter.
+    const runeLetter = word.includes(this.rack.tiles[this.rack.runeIndex])
+      ? this.rack.tiles[this.rack.runeIndex] : null;
+    const runeNote = runeLetter ? ' — use the ★ Rune tile!' : '';
+    view.feedback(`Hint: try “${word}” (+${scoreWord(word, this.chain + 1, runeLetter).total} pts)${runeNote}`, 'good');
     this.sound.pluck(1);
     this.refresh();
+  }
+
+  /** Live price of the word being built, for the preview line. */
+  previewCurrent() {
+    const word = this.currentWord();
+    if (!word) return { text: 'Pick letters — the preview prices your word live.', kind: '' };
+    if (word.length < MIN_WORD) return { text: `“${word}” — words need ${MIN_WORD}+ letters.`, kind: '' };
+    if (this.chainLetter && word[0] !== this.chainLetter) {
+      return { text: `The chain needs “${this.chainLetter}” first — “${word}” won't link.`, kind: 'bad' };
+    }
+    if (!isWord(word)) return { text: `“${word}” is not in the wordbook.`, kind: 'bad' };
+    const runeLetter = this.runeUsed() ? this.rack.tiles[this.rack.runeIndex] : null;
+    const { base, mult, tier, total } = scoreWord(word, this.chain + 1, runeLetter);
+    const runeNote = runeLetter ? ' ★ Rune doubles a letter!' : '';
+    const tierNote = mult > 1 ? ` ×${mult} ${tier} chain` : '';
+    return { text: `“${word}” → ${base} base${tierNote} = +${total}${runeNote}`, kind: 'good' };
   }
 
   submit() {
@@ -116,7 +147,9 @@ export class Game {
       return;
     }
     const chainLength = this.chain + 1;
-    const { base, bonus, total } = scoreWord(word, chainLength);
+    const usedRune = this.runeUsed();
+    const runeLetter = usedRune ? this.rack.tiles[this.rack.runeIndex] : null;
+    const { base, mult, tier, total } = scoreWord(word, chainLength, runeLetter);
     this.score += total;
     this.chain = chainLength;
     this.longestChain = Math.max(this.longestChain, this.chain);
@@ -125,11 +158,21 @@ export class Game {
     const used = [...this.picked];
     this.picked = [];
     this.rack.refill(used, this.chainLetter);
-    view.feedback(
-      `“${word}” +${total} (${base} base + ${bonus} chain) — next word starts with “${this.chainLetter}”!`,
-      'good',
-    );
-    this.sound.chime(this.chain);
+    let msg = mult > 1
+      ? `“${word}” +${total} (${base} base ×${mult} ${tier}) — next word starts with “${this.chainLetter}”!`
+      : `“${word}” +${total} — next word starts with “${this.chainLetter}”!`;
+    // Quests: the active one pays out the moment its condition is met.
+    const quest = this.quests[this.questIndex];
+    if (quest && quest.test(word, { chain: this.chain, wordsPlayed: this.log.length, runeUsed: usedRune })) {
+      this.score += quest.bonus;
+      this.questsDone += 1;
+      this.questIndex += 1;
+      msg += ` ★ Quest done: ${quest.text} (+${quest.bonus})!`;
+      this.sound.quest();
+    } else {
+      this.sound.chime(this.chain);
+    }
+    view.feedback(msg, 'good');
     this.refresh();
   }
 
@@ -146,6 +189,28 @@ export class Game {
   stopTimerForShot() {
     clearInterval(this.timer);
     this.timer = null;
+  }
+
+  /** Screenshot staging: put the Rune on the tile holding `letter`. */
+  markRuneForShot(letter) {
+    const idx = this.rack.tiles.findIndex((t) => t === letter);
+    if (idx >= 0) this.rack.runeIndex = idx;
+  }
+
+  /** Screenshot staging: pick up `word` in the tray (swapping rack tiles
+   *  in as needed) without submitting it, so the shot shows the live preview. */
+  stageWordForShot(word) {
+    if (this.over) return;
+    this.picked = [];
+    for (const ch of word) {
+      let idx = this.rack.tiles.findIndex((t, i) => t === ch && !this.picked.includes(i));
+      if (idx < 0) {
+        idx = this.rack.tiles.findIndex((t, i) => !this.picked.includes(i));
+        this.rack.tiles[idx] = ch;
+      }
+      this.picked.push(idx);
+    }
+    this.refresh();
   }
 
   /** Screenshot staging: force-play `word`, swapping rack tiles in as needed. */
@@ -184,10 +249,12 @@ export class Game {
   }
 
   refresh() {
-    view.renderRack(this.rack.tiles, new Set(this.picked), this.chainLetter);
+    view.renderRack(this.rack.tiles, new Set(this.picked), this.chainLetter, this.rack.runeIndex);
     view.renderTray(this.currentWord());
+    view.renderPreview(this.previewCurrent());
     view.renderHud(this);
     view.renderChain(this);
+    view.renderQuest(this);
     view.renderLog(this);
   }
 }

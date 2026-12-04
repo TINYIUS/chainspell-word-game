@@ -2,6 +2,7 @@
 // window hook the screenshot driver uses to stage states.
 import { Game } from './game.js';
 import { findWords } from './words.js';
+import { QUEST_POOL } from './quests.js';
 import * as view from './render.js';
 
 const params = new URLSearchParams(location.search);
@@ -37,29 +38,44 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Screenshot hook: stage a state from the console / Playwright, e.g.
-// __chainspell.demo('play') spells CAT, __chainspell.demo('end') shows results.
+// __chainspell.demo('play') spells a word, __chainspell.demo('end') shows
+// results. The demo fixes the quest order so the shots tell one story:
+// Rune quest first, then the 6-letter quest, then chain ×4.
+function demoQuests() {
+  const byId = Object.fromEntries(QUEST_POOL.map((q) => [q.id, q]));
+  game.quests = [byId.rune, byId.long, byId.chain4];
+  game.questIndex = 0;
+  game.questsDone = 0;
+}
+
 window.__chainspell = {
   game,
   demo(kind) {
     if (kind === 'play') {
       game.start();
       game.stopTimerForShot();
+      demoQuests();
       const word = findWords(game.rack.tiles, null)[0] || 'CAT';
       for (const ch of word) game.typeLetter(ch);
       view.feedback('Spell your first word!', '');
     } else if (kind === 'chain') {
       game.start();
       game.stopTimerForShot();
+      demoQuests();
       game.playWordForShot('CAT');
       game.playWordForShot('TIGER');
-      for (const ch of 'RAIN') game.typeLetter(ch);
+      game.markRuneForShot('R');
+      game.stageWordForShot('RAIN');
     } else if (kind === 'end') {
       game.start();
       game.stopTimerForShot();
+      demoQuests();
       game.playWordForShot('CAT');
       game.playWordForShot('TIGER');
+      game.markRuneForShot('R');
       game.playWordForShot('RAIN');
       game.playWordForShot('NIGHT');
+      game.playWordForShot('TEMPLE');
       game.end();
     }
     game.refresh();

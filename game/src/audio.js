@@ -1,6 +1,7 @@
-// LETTERLOOM — all sound is a tiny WebAudio synth: no audio files, no
+// Chainspell — all sound is a tiny WebAudio synth: no audio files, no
 // network. A pluck when a tile is picked, a chime when a word is woven,
-// a low buzz when a guess fails, a tick when time runs low.
+// a fanfare when a quest is done, a low buzz when a guess fails, a tick
+// when time runs low.
 export class Sound {
   constructor() {
     this.ctx = null;
@@ -54,6 +55,15 @@ export class Sound {
       this.tone(base * notes[i], i * 0.07, 0.35, 'sine', 0.14);
     }
     if (chain >= 3) this.tone(base * 2.5, 0.3, 0.5, 'sine', 0.12);
+  }
+
+  /** Bright fanfare when a quest is completed. */
+  quest() {
+    const base = 659.25;
+    const notes = [1, 1.25, 1.5, 2, 2.5];
+    for (let i = 0; i < notes.length; i += 1) {
+      this.tone(base * notes[i], i * 0.08, 0.4, 'triangle', 0.14);
+    }
   }
 
   /** Low buzz when a guess is not a word. */

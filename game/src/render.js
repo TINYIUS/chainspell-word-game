@@ -1,22 +1,34 @@
-// Chainspell — all DOM rendering: rack tiles, current word tray, HUD,
-// chain banner, word log, and feedback messages.
+// Chainspell — all DOM rendering: rack tiles (with the ★ Rune), current
+// word tray, live score preview, HUD, chain banner, quest bar, word log,
+// and feedback messages.
 import { LETTER_VALUES } from './config.js';
+import { chainTier } from './scoring.js';
 
 const $ = (id) => document.getElementById(id);
 
-export function renderRack(tiles, usedIndexes, goldLetter) {
+export function renderRack(tiles, usedIndexes, goldLetter, runeIndex) {
   const rack = $('rack');
   rack.innerHTML = '';
   tiles.forEach((letter, i) => {
     const tile = document.createElement('button');
-    tile.className = 'tile' + (usedIndexes.has(i) ? ' used' : '') + (goldLetter === letter && !usedIndexes.has(i) ? ' gold' : '');
+    tile.className = 'tile'
+      + (usedIndexes.has(i) ? ' used' : '')
+      + (goldLetter === letter && !usedIndexes.has(i) ? ' gold' : '')
+      + (i === runeIndex ? ' rune' : '');
     tile.textContent = letter;
     const val = document.createElement('span');
     val.className = 'val';
-    val.textContent = LETTER_VALUES[letter] || 1;
+    // The Rune tile is worth double its letter value.
+    val.textContent = i === runeIndex ? `${LETTER_VALUES[letter] || 1}×2` : (LETTER_VALUES[letter] || 1);
     tile.appendChild(val);
+    if (i === runeIndex) {
+      const star = document.createElement('span');
+      star.className = 'rune-star';
+      star.textContent = '★';
+      tile.appendChild(star);
+    }
     tile.dataset.index = i;
-    tile.setAttribute('aria-label', `letter ${letter}`);
+    tile.setAttribute('aria-label', `letter ${letter}${i === runeIndex ? ', rune tile' : ''}`);
     rack.appendChild(tile);
   });
 }
@@ -33,6 +45,12 @@ export function renderTray(word) {
   }
 }
 
+export function renderPreview(preview) {
+  const el = $('preview');
+  el.textContent = preview.text;
+  el.className = `preview ${preview.kind || ''}`;
+}
+
 export function renderHud(state) {
   const mins = Math.floor(state.timeLeft / 60);
   const secs = state.timeLeft % 60;
@@ -41,6 +59,8 @@ export function renderHud(state) {
   timeEl.classList.toggle('low', state.timeLeft <= 10);
   $('hud-score').textContent = state.score;
   $('hud-chain').textContent = `×${Math.max(1, state.chain)}`;
+  const tier = chainTier(Math.max(1, state.chain));
+  $('hud-tier').textContent = state.chain === 0 ? '—' : `×${tier.mult} ${tier.name}`;
   $('hud-words').textContent = state.log.length;
   $('target-fill').style.width = `${Math.min(100, (state.score / state.target) * 100)}%`;
   $('hint-count').textContent = state.hintsLeft;
@@ -58,6 +78,22 @@ export function renderChain(state) {
     letter.textContent = state.chainLetter;
     letter.classList.remove('hidden');
   }
+}
+
+export function renderQuest(state) {
+  const label = $('quest-label');
+  const text = $('quest-text');
+  const bonus = $('quest-bonus');
+  const quest = state.quests[state.questIndex];
+  if (!quest) {
+    label.textContent = 'QUESTS 3/3 ★';
+    text.textContent = 'All quests complete — every bonus claimed!';
+    bonus.textContent = '';
+    return;
+  }
+  label.textContent = `QUEST ${state.questIndex + 1}/3`;
+  text.textContent = quest.text;
+  bonus.textContent = `+${quest.bonus} pts`;
 }
 
 export function renderLog(state) {
@@ -114,6 +150,7 @@ export function renderEnd(state) {
   $('end-score').textContent = state.score;
   $('end-words').textContent = state.log.length;
   $('end-chain').textContent = state.longestChain;
+  $('end-quests').textContent = `${state.questsDone}/3`;
   const best = state.log.length
     ? state.log.reduce((a, b) => (b.points > a.points ? b : a))
     : null;
