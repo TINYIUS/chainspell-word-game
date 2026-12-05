@@ -1,124 +1,316 @@
-// Chainspell — the wordbook: common English words, 3–7 letters, written
-// for this game. Every letter A–Z has words starting with it, so a chain
-// can always continue.
-const W3 = `ace act add age ago aid aim air ale all and ant ape apt arc are arm art ash ask ate awe axe
-bad bag bar bat bay bed bee beg bet bib big bin bit bob bog bow box boy bud bug bun bus but buy bye
-cab can cap car cat cow coy cry cub cue cup cut dab dad dam day den dew did die dig dim din dip doc dog dot dry dub dud due dug dun
-ear eat ebb eel egg ego elk elm emu end era eve ewe eye fad fan far fat fee fen few fib fig fin fir fit fix flu fly fog for fox fry fun fur
-gab gag gal gap gas gay gem get gig gin god got gum gun gut guy gym had ham has hat hay hen her hey hid him hip his hit hog hop hot how hub hue hug hum hut
-ice icy ill ink inn ion ire ivy jam jar jaw jay jet jig job jog joy jug keg ken key kid kin kit lab lad lag lam lap law lay leg let lid lie lip lit log lot low
-mad man map mar mat may men met mix mob mom mop mud mug mum nag nap net new nil nip nod nor not now nun nut
-oak oar oat odd off oil old one opt orb ore our out owl own pad pal pan par pat paw pay pea peg pen per pet pie pig pin pip pit ply pod pop pot pow pro pry pub pun pup put
-rag ram ran rap rat raw ray red rem rib rid rig rim rip rob rod roe rot row rub rue rug rum run sad sag sap sat saw say sea see set sew sex she shy sib sir sit six ski sky sly sob sod son sop sow soy spa spy sub sue sum sun
-tab tad tag tan tap tar tea ted ten the tie tin tip toe tog tom ton too top tot tow toy try tub tug two use urn van vat vet vex via vie vow
-wad wag war was wax way web wed wee wet who why win wit woe won wow yak yam yap yaw yea yen yes yet yew yip zap zed zen zip zoo`;
+// words.js — Chainspell v3 word list and letter values.
+// A hand-written list of common English words (3-7 letters) used for
+// validation, hints and the quest word. No external data is loaded.
+'use strict';
 
-const W4 = `able acid acre aged aide also amen ante apex arch area army atom aunt aura auto away axle
-baby back bake bald bale ball band bang bank bare bark barn base bash bath bead beak beam bean bear beat beef been beer bell belt bend bent best beta bike bill bind bird bite blew blip blob blow blue blur boat body boil bold bolt bomb bond bone book boom boot bore born boss both bout bowl bulb bulk bull bump burn bush busy byte
-cage cake calf call calm came camp cane cape card care cart case cash cast cave cell cent chap char chat chef chew chin chip chop city clad clam clan clap claw clay clip club clue coal coat code coil coin cold colt comb come cone cook cool cope copy cord core cork corn cost cozy crab crew crib crop crow cube cult curb cure curl cute
-dame damp dare dark darn dart dash date dawn days dead deal dean dear debt deck deed deem deep deer dell demo dent deny desk dial dice died diet dime dine ding dire dirt dish dive dock does dole doll dome done door dose dove down doze drag draw drew drip drop drum duck dude duel duke dull dumb dump dune dusk dust duty
-each earl earn ease east easy echo edge edit else emit ends envy epic even ever evil exam exit eyes
-face fact fade fail fair fake fall fame fang farm fast fate fear feat feed feel feet fell felt fend fern fest feud fiat fibs fife figs file fill film find fine fins fire firm fish fist fits five flag flak flap flat flaw flea fled flee flew flip flit flop flow flub flue flux foal foam foil fold folk fond font food fool foot ford fore fork form fort foul four fowl foxy fray free fret frog from fuel full fund funk furl furs fury
-gain gala gale game gang gape gaps garb gasp gate gave gaze gear geek gene gent germ gets gift gild gill girl gist give glad glam glee glen glow glue glut gnat goal goat gold golf gone gong good gore gown grab gram gran gray grew grey grid grim grin grip grit grog grow grub gulf gull gulp gums guns guru gush gust guts guys
-hack hail hair hale half hall halo halt hand hang hard harm harp hasp haul have hawk haze head heal heap hear heat heed heel heir held hell helm help herb herd here hero hers hide high hike hill hilt hind hint hips hire hiss hits hive hoax hold hole holy home hone honk hood hoof hook hoop hoot hope horn hose host hour hove howl huge hull hump hung hunt hurl hurt hush hut hype
-icon idea idle idol inch inks into ions iris iron isle itch item jack jade jail jams jane jars jaws jays jazz jean jeep jeer jell jerk jest jets jigs jill jive jobs jogs join joke jolt jots jowl joys jump june junk jury just jute
-keel keen keep kept kerb keys kick kids kill kind king kink kiss kite kits kiwi knee knew knit knob knot know labs lace lack lady laid lair lake lamb lamp land lane lank laps lard lark lash lass last late lath lave lawn lays laze lead leaf leak lean leap leer lees left legs lend lens lent less lest lets lewd liar lice lick lids lied lien lies life lift like lilt lily lima limb lime line link lint lion lips lira lire lisp list lite live load loaf loan lock loft loge loin lone long look loom loon loop loot lord lore lose loss lost lots loud love luck lump lung lure lurk lush lust lute
-mace made mage magi maid mail maim main make male mall malt mama mane many maps mare mark mars mart mash mask mass mast mate math mats matt maul maze mead meal mean meat meek meet meld melt mend menu meow mere mesa mesh mess mete mica mice mild mile milk mill milt mind mine mink mint mire miss mist mite moan mock mode mold mole moll molt monk mono mood moon moor more morn most mote moth move much muck mule mull mum murk muse mush must mute mutt
-nail name nape naps navy near neat neck need neon nest nets news newt next nice nick nigh nine nips nits node nods noel none nook noon nope norm nose note noun nova now nude null numb nuns nuts
-oaks oars oath oats obey oboe odds odor ogre ohm oils oink okra ole omen omit once ones only onto onyx oops ooze opal open opts oral orbs ore orgy ours oust oval oven over owls owns oxen
-pace pack pact pads page paid pail pain pair pale pall palm pals pane pang pans pant papa pard pare park pars part pass past pate path pats pave paws peak peal pear peat peck peek peel peep peer pegs pelt pend pens pent peon peps perk perm pest pets phew pick pics pied pier pies pigs pile pill pine ping pink pins pint pion pips pity plan plat play plea pled plod plop plot plow ploy plug plum plus pock pods poem poet poke pole poll pomp pond pony pool poor pope pops pore pork port pose posh post pots pouf pour pout pram pray prep prey prig prim prod prom prop pros prow pry puff pugs puke pull pulp pump punk puns punt pure purr purs push puss puts putt
-quad quay quiz race rack racy raft rage rags raid rail rain rake ramp rams rang rant rape raps rapt rare rash rasp rate rats rave rays raze read real ream reap rear reck reed reef reek reel rein rely rend rent reps rest ribs rice rich rick ride rids rife rift rigs rile rill rime rims rind ring rink rips rise risk rite road roam roar robe robs rock rode rods role roll roof rook room root rope rose rosy rota rote rots rout rove rows rubs rude ruff rugs ruin rule rump rums rune rung runs runt ruse rush rust ruts
-sack safe saga sage said sail sake sale salt same sand sane sang sank sans saps sari sash sate save sawn saws says seal seam sear seas seat sect seed seek seem seen seep seer sees semi send sent sere sets sewn sews sexy shad shag shah sham shat shay shed shin ship shod shoe shoo shop shot show shun shut sick side sift sigh sign silk sill silt sins sing sink sire site sits size skew skid skin skip skis skit skua skit sky slab slag slam slap slat slaw sled slew slid slim slip slit slog slop slot slow slue slug slum slur sly smug smut snag snap snip snob snow snub snug soak soap soar sock soda sods sofa soft soil sold sole solo some song sons soon soot sops sore sort sots soul soup sour sown sows soya spam span spar spas spat spay spec spew spin spit spot spry spud spun spur stab stag stap star stay stem step stew stir stop stow stub stud stun stye such suck suds sued sues suet suit sulk sums sung sunk suns sure surf suss swab swag swam swan swap swat sway swim swum sync`;
+export const LETTER_VALUES = {
+  A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8, K: 5,
+  L: 1, M: 3, N: 1, O: 1, P: 3, Q: 10, R: 1, S: 1, T: 1, U: 1, V: 4,
+  W: 4, X: 8, Y: 4, Z: 10,
+};
 
-const W5 = `about above abuse actor acute adapt admit adopt adore adult after again agent agile agree ahead alarm album alert alien align alike alive alley allow alloy alone along aloud alpha altar alter amber amend among anger angle angry animal ankle answer antic apart apple apply april arena argue arise armor aroma arrow ashes aside asset atlas attic audio audit avoid awake award aware awful
-bacon badge bagel baker balance baker ball band bank barge bark barn baron base basic basin basis basket bath baton battle beach bead beak beam bean bear beard beast beat beauty beef beer before began begin behalf behave behind being belief bell belly below belt bench bend benefit bent berry beside best beta better beyond bible bike bill billion bind bird birth bite bitter black blade blame blank blast blaze bleed bless blind block blood bloom blow blue blues blur board boast boat body boil bold bolt bomb bond bone bonus book boost boot border bore born borrow boss both bottle bottom bought bounce bound bowl brain branch brand brass brave bread break breath breeze brick bride bridge brief bright bring brisk broad broke brook broom brother brown brush bubble bucket budget build bulb bulk bull bump bunch burn burst bury bush business busy butter button buyer buzz
-cabin cable cache cake call calm camel camera camp canal candy cane capable capital captain carbon card care career careful cargo carpet carry cart case cash castle catch cattle cause cave cease cedar ceiling cell center central century chain chair chalk chance change channel chaos chapter charge charm chart chase cheap check cheese chef chemical chest chew chicken chief child chill chip choice choose chop chord chorus chosen church circle circus cite citizen city civil claim class clay clean clear clerk clever click client cliff climb clinic clip clock close cloth cloud club clue coach coal coast coat code coffee coin cold collar college colony color column combat combine come comfort comic command comment common company compare compass complete complex component compose computer concept concern concert conclude condition conduct conference confirm conflict confuse congress connect consent consider consist constant contact contain content contest context control convert cook cool cope copy core corn corner correct cost cotton couch cough could count county couple courage course court cover crack craft crash crazy cream create credit creek crew crime crisis crisp critic cross crowd crown crucial cry crystal culture cure curious current curtain curve cycle
-daily damage dance danger dare dark data date daughter dawn dead deal dear death debate debt decade decide decision deck declare deep deer defeat defend define degree delay deliver demand democracy deny depend deposit desert design desire desk despite detail detect determine develop device devote diary diet differ difficult digital dimension dinner direct dirt discover discuss disease dish disk display distance distinct district dive divide doctor dog dollar domain door double doubt down dozen draft drag drain drama draw dream dress drift drill drink drive drop drown drum dry duck due duke dull dump during dust duty dwell
-eager early earn earth ease east easy echo economy edge editor education effect effort eight either elbow elder elect elegant element elephant elite else email emerge emotion empire employ empty enable enemy energy enforce engage engine english enjoy enough ensure enter entire entry envelope environment episode equal equip error escape essay essential establish estate estimate ethics europe even evening event every evidence evil exact exam examine example exceed except exchange excite excuse executive exercise exhaust exhibit exist exit expand expect expense experience expert explain explore export expose express extend extra extreme
-face fact factor fade fail fair faith fall false fame family famous fancy farm fashion fast fate father fault favor fear feast feature federal feel feet fellow fence ferry fever field fierce fifteen fifth fifty fight figure file fill film final finance find fine finger finish fire firm first fiscal fish five flag flame flash flat flavor fleet flesh flight float flock flood floor flour flow flower fluid focus fold folk follow fond food fool foot force foreign forest forget form formal format former forth fortune forum forward found frame france free freedom freeze french fresh friend front frost fruit fuel full function fund funny furniture further future
-gain galaxy gallery game garden gate gather gave gear gender general genius gentle gentleman gesture ghost giant gift girl give given glad glance glass gleam glide global glory glove glow goal goat gold golden golf gone good govern grab grace grade grain grand grant grape graph grasp grass grateful grave gray great green greet grew grid grief grin grip grocery ground group grow growth guard guess guest guide guilt guitar gulf
-habit hair half hall hand handle hang happen happy hard harm hate have hawk head heal health healthy hear heart heat heaven heavy height held hell hello help here hero hers hide high highway hill hint hire history hobby hold hole holiday hollow holy home honest honor hook hope horizon horn horse hospital host hotel hour house however huge human humor hundred hunt hurry hurt husband
-icon idea ideal identify idle ignore image imagine impact imply import important impose improve inch incident include income indeed index indicate industry infant inform initial injury inner input insect inside insight insist inspire install instance instead instrument insult intact intend intense interest internal internet interpret interval interview into introduce invent invest invite involve iron island issue item itself
-jacket jail january japan jazz jean jeep jewel join joint joke journal journey joy judge juice july jump june junior jury just justice
-keen keep kick kill kind king kiss kitchen knee knew knife knock know known label labor lack ladder lady lake lamp land landscape language large last late laugh launch lawn lawyer layer lead leader leaf league lean learn least leather leave lecture left legal lemon lend length less lesson letter level liberal liberty library license life lift light like likely limb limit line link lion liquid list listen literature little live load loan local locate lock logic lonely long look loose lord lose loss lost loud love loyal luck lunch
-machine magazine magic mail main major make male mall manage manner many march mark market marriage marry mass master match mate material math matter maybe mayor meal mean measure meat media medical meet member memory mental mention menu mere merit merry message metal method metre middle might mild mile milk mill mind mine minister minor minute miracle mirror miss mission mistake mode model modern modest moment money monitor monkey month mood moon moral more morning most mother motion motor mount mountain mouse mouth move movie much music must mutual myth
-nail name narrow nation national native natural nature near nearly necessary neck need needle negative neighbor neither nerve nest network neutral never news next nice night nine noble nobody noise none noon normal north nose nothing notice notion novel nuclear number nurse
-object oblige observe obtain obvious occasion occupy occur ocean offer office officer official often oil once only onto open operate opinion opponent opportunity oppose option orange order organ origin other outcome outer output outside over overcome owe own owner
-pace pack page pain paint pair palace pale panel panic paper parade parent park part particular partly partner party pass passage past path patient pattern pause pay peace peak pear pencil people pepper perfect perform perhaps period permanent permit person personal phase phone photo phrase physical piano pick picnic picture piece pilot pink pioneer pipe pitch pity place plain plan plane planet plant plastic plate platform play pleasant please pleasure plenty plot plus pocket poem poet poetry point police policy political poll pond pool poor popular population port portion portrait pose position positive possess possible post potato pound pour powder power practical practice praise pray precise predict prefer prepare presence present president press pressure pretty prevent previous price pride priest primary prime prince principal principle print prior prison private prize probably problem procedure process produce product profession profit program progress project promise prompt proof proper property propose prospect protect proud prove provide public pull pulse pump punch punish pupil pure purpose purse push
-quality quantity quarter queen question quick quiet quite rabbit race rack radio rail rain raise range rank rapid rare rate rather ratio reach read ready real realize really reason rebel receive recent reckon recognize record reduce refer reflect reform refuse regard region regular reign reject relate relation relax release relief religion rely remain remark remember remind remote remove render rent repair repeat replace reply report represent republic request require rescue research reserve resist resolve resort resource respect respond response rest restaurant result retain retire return reveal revenue review revolution reward rice rich ride rifle right ring rise risk river road roar roast rock rocket role roll roof room root rope rose rough round route royal rude ruin rule rural rush rust
-sacred safe sail saint salad sale salt same sample sand satisfy sauce save scale scarce scene scheme school science scope score scrap scream screen season seat second secret section secure seed seek seem seize select self sell send senior sense sentence separate september series serious serve service session settle seven several severe shade shadow shake shall shame shape share sharp sheep sheet shelf shell shelter shift shine ship shirt shock shoe shoot shop shore short should shoulder shout show shower shut shy sick side sight sign signal silence silk silly silver similar simple since sing single sink sister site situation skill skin skirt sky slave sleep slice slide slight slim slip slope slow small smart smell smile smoke smooth snake snow soap social society sofa soft soil solar soldier sole solid solve some song soon sorry sort soul sound soup source south space spare speak special species specific speech speed spell spend sphere spirit spite split spoil spoke spoon sport spot spread spring square stable staff stage stair stand star start state station stay steady steal steam steel steep steer step stick still sting stock stomach stone stood stop store storm story stove straight strange strategy stream street strength stress stretch strict strike string strip stroke strong structure struggle student studio study stuff stupid style subject submit substance succeed success such sudden suffer sugar suggest suit summer super supply support suppose sure surface surprise surround survey survive suspect swallow swan swap swear sweat sweep sweet swell swim swing switch symbol system
-table tail take tale talk tall tank tape target task taste teach team tear technical teeth tell temperature temple tend tender tennis tent term terrible test text than thank that their them theme themselves then theory there these they thick thin thing think third this those though thought thousand thread threat three throat through throw thumb thursday thus ticket tide tie tight tiger till time tiny tip tire title toast tobacco today toe together toilet told tomato tomorrow tone tongue tonight too took tool tooth top topic total touch tough tour toward tower town trace track trade traffic trail train transfer transport travel treat tree trend trial tribe trick tried trip troop trouble truck true trunk trust truth try tube tuesday tune tunnel turn twelve twenty twice twin type typical
-ugly ultimate unable uncle under understand union unit unite university unless until upon upper upset urban urge used useful usual usually vacation valley valuable value variety various vary vast vegetable vehicle venture verb very vessel veteran victim victory view village vine violent virtue virus visible vision visit visitor vital voice volume vote
-wage wait wake walk wall wander want warm warn wash waste watch water wave weak wealth weapon wear weather week weep weigh weight welcome well west what wheel when where which while whisper white whole whom whose why wide widow wife wild will wind window wine wing winner winter wipe wire wise wish with within without witness wolf woman wonder wood wool word work world worry worse worth would wound wrap write writer wrong
-yard year yellow yield young youth zero zone zoom`;
+export const WORDS = [
+  'able', 'about', 'above', 'act', 'add', 'age', 'ago', 'air', 'aim', 'allow',
+  'almost', 'alone', 'along', 'also', 'always', 'amaze', 'among', 'angel', 'anger',
+  'angle', 'angry', 'animal', 'answer', 'ant', 'apple', 'april', 'area', 'argue',
+  'arm', 'army', 'around', 'arrive', 'art', 'ash', 'ask', 'asleep', 'atom', 'aunt',
+  'autumn', 'avoid', 'awake', 'award', 'away',
+  'baby', 'back', 'bad', 'bag', 'bake', 'ball', 'band', 'bank', 'bar', 'bare',
+  'bark', 'barn', 'base', 'bath', 'battle', 'beach', 'beam', 'bean', 'bear',
+  'beard', 'beast', 'beat', 'beauty', 'bed', 'bee', 'beef', 'beer', 'before',
+  'beg', 'begin', 'behind', 'bell', 'belong', 'below', 'belt', 'bench', 'bend',
+  'benefit', 'berry', 'beside', 'best', 'bet', 'better', 'beyond', 'big', 'bill',
+  'bird', 'birth', 'bit', 'bite', 'black', 'blade', 'blame', 'blank', 'blast',
+  'blend', 'bless', 'blind', 'block', 'blood', 'blow', 'blue', 'board', 'boat',
+  'body', 'boil', 'bold', 'bolt', 'bond', 'bone', 'book', 'boost', 'boot',
+  'border', 'born', 'boss', 'both', 'bottle', 'bottom', 'bought', 'bound', 'bowl',
+  'box', 'boy', 'brain', 'branch', 'brave', 'bread', 'break', 'breath', 'breeze',
+  'brick', 'bridge', 'brief', 'bright', 'bring', 'broad', 'broke', 'bronze',
+  'brook', 'broom', 'brother', 'brown', 'brush', 'bubble', 'bucket', 'budget',
+  'build', 'bulb', 'bulk', 'bullet', 'bunch', 'burn', 'burst', 'bury', 'bus',
+  'bush', 'busy', 'but', 'butter', 'button', 'buy', 'buzz',
+  'cabin', 'cable', 'cage', 'cake', 'call', 'calm', 'camera', 'camp', 'can',
+  'canal', 'candle', 'candy', 'cap', 'capital', 'captain', 'car', 'card', 'care',
+  'career', 'careful', 'carpet', 'carry', 'cart', 'case', 'cash', 'cast', 'castle',
+  'cat', 'catch', 'cattle', 'cause', 'cave', 'cease', 'ceiling', 'celebrate',
+  'cell', 'cent', 'center', 'century', 'certain', 'chain', 'chair', 'chalk',
+  'chance', 'change', 'channel', 'chaos', 'chapter', 'charge', 'charity', 'charm',
+  'chart', 'chase', 'cheap', 'check', 'cheese', 'chef', 'chemical', 'chest',
+  'chicken', 'chief', 'child', 'chill', 'chip', 'choice', 'choose', 'chop',
+  'church', 'circle', 'citizen', 'city', 'civil', 'claim', 'class', 'claw', 'clay',
+  'clean', 'clear', 'clerk', 'clever', 'click', 'client', 'cliff', 'climb',
+  'clinic', 'clock', 'close', 'cloth', 'cloud', 'club', 'coach', 'coast', 'coat',
+  'code', 'coffee', 'coin', 'cold', 'collect', 'college', 'color', 'column',
+  'combine', 'come', 'comfort', 'comic', 'common', 'company', 'compare',
+  'compete', 'complete', 'complex', 'compose', 'computer', 'concert',
+  'condition', 'conduct', 'connect', 'consider', 'consist', 'constant',
+  'contact', 'contain', 'content', 'contest', 'control', 'cook', 'cool', 'cope',
+  'copy', 'core', 'corn', 'corner', 'correct', 'cost', 'cotton', 'couch', 'cough',
+  'could', 'count', 'country', 'county', 'couple', 'course', 'court', 'cousin',
+  'cover', 'crack', 'craft', 'crash', 'crazy', 'cream', 'create', 'credit',
+  'creek', 'crew', 'crime', 'crisis', 'crisp', 'critic', 'crop', 'cross', 'crowd',
+  'crown', 'crucial', 'cruel', 'cruise', 'crush', 'cry', 'crystal', 'culture',
+  'cup', 'cure', 'curious', 'current', 'curtain', 'curve', 'custom', 'cut', 'cycle',
+  'daily', 'dairy', 'damage', 'dance', 'danger', 'dare', 'dark', 'data', 'date',
+  'daughter', 'dawn', 'day', 'dead', 'deal', 'dear', 'death', 'debate', 'debt',
+  'decade', 'decide', 'declare', 'deep', 'deer', 'defeat', 'defend', 'define',
+  'degree', 'delay', 'deliver', 'demand', 'demo', 'dense', 'deny', 'depend',
+  'deposit', 'depth', 'deputy', 'derive', 'describe', 'desert', 'design', 'desk',
+  'despite', 'detail', 'detect', 'develop', 'device', 'devote', 'diagram', 'dial',
+  'diamond', 'diary', 'dice', 'die', 'diet', 'differ', 'dig', 'digital', 'dinner',
+  'direct', 'dirt', 'dirty', 'disagree', 'discover', 'discuss', 'disease', 'dish',
+  'dismiss', 'display', 'distance', 'distinct', 'dive', 'divide', 'doctor',
+  'document', 'dog', 'doll', 'dollar', 'domain', 'door', 'dose', 'dot', 'double',
+  'doubt', 'dove', 'down', 'dozen', 'draft', 'drag', 'dragon', 'drama', 'draw',
+  'dream', 'dress', 'drift', 'drill', 'drink', 'drive', 'drop', 'drum', 'dry',
+  'duck', 'due', 'dull', 'dump', 'dust', 'duty',
+  'each', 'eager', 'eagle', 'ear', 'early', 'earn', 'earth', 'ease', 'east',
+  'easy', 'eat', 'echo', 'edge', 'edit', 'educate', 'effort', 'egg', 'eight',
+  'either', 'elbow', 'elder', 'elect', 'elegant', 'element', 'elephant', 'elite',
+  'else', 'email', 'emerge', 'emotion', 'employ', 'empty', 'enable', 'end',
+  'enemy', 'energy', 'engage', 'engine', 'enjoy', 'enough', 'ensure', 'enter',
+  'entire', 'entry', 'envelope', 'episode', 'equal', 'equip', 'era', 'erase',
+  'error', 'escape', 'essay', 'essential', 'estate', 'estimate', 'ethics', 'even',
+  'event', 'ever', 'every', 'evidence', 'evil', 'exact', 'exam', 'example',
+  'exceed', 'except', 'exchange', 'excite', 'excuse', 'exercise', 'exist',
+  'exit', 'expand', 'expect', 'expense', 'expert', 'explain', 'explore',
+  'export', 'expose', 'express', 'extend', 'extra', 'eye',
+  'face', 'fact', 'factor', 'fail', 'fair', 'faith', 'fall', 'false', 'fame',
+  'family', 'famous', 'fan', 'fancy', 'far', 'farm', 'fashion', 'fast', 'fat',
+  'fate', 'father', 'fault', 'favor', 'fear', 'feather', 'feature', 'february',
+  'fee', 'feed', 'feel', 'fellow', 'female', 'fence', 'few', 'fiction', 'field',
+  'fierce', 'fight', 'figure', 'file', 'fill', 'film', 'final', 'finance',
+  'find', 'fine', 'finger', 'finish', 'fire', 'firm', 'first', 'fish', 'fit',
+  'fix', 'flag', 'flame', 'flash', 'flat', 'flavor', 'flee', 'fleet', 'flesh',
+  'flight', 'float', 'flood', 'floor', 'flour', 'flow', 'flower', 'fluent',
+  'fly', 'focus', 'fog', 'fold', 'folk', 'follow', 'fond', 'food', 'fool',
+  'foot', 'for', 'force', 'forest', 'forget', 'fork', 'form', 'formal', 'former',
+  'fortune', 'forward', 'found', 'four', 'fox', 'frame', 'free', 'freeze', 'frequent',
+  'fresh', 'friend', 'frog', 'from', 'front', 'frost', 'fruit', 'fuel', 'full',
+  'fun', 'fund', 'funny', 'future',
+  'gain', 'galaxy', 'gallery', 'game', 'gap', 'garden', 'gas', 'gate', 'gather',
+  'gear', 'gem', 'gender', 'gene', 'general', 'gentle', 'genius', 'gift', 'girl',
+  'give', 'glad', 'glass', 'gleam', 'globe', 'glory', 'glove', 'glow', 'go',
+  'goal', 'goat', 'god', 'gold', 'golf', 'good', 'gown', 'grab', 'grace',
+  'grade', 'grain', 'grand', 'grape', 'grass', 'grate', 'great', 'green',
+  'greet', 'grey', 'grid', 'grief', 'grin', 'grip', 'ground', 'group', 'grow',
+  'guard', 'guess', 'guest', 'guide', 'guitar', 'gum', 'gun', 'gut',
+  'habit', 'hair', 'half', 'hall', 'hand', 'handle', 'hang', 'happy', 'hard',
+  'harm', 'harp', 'harvest', 'hat', 'hate', 'have', 'hawk', 'hay', 'head',
+  'heal', 'health', 'hear', 'heart', 'heat', 'heavy', 'hedge', 'heel', 'height',
+  'hello', 'help', 'hen', 'her', 'here', 'hero', 'hidden', 'high', 'hill',
+  'hint', 'hip', 'hire', 'history', 'hit', 'hobby', 'hold', 'hole', 'holiday',
+  'hollow', 'holy', 'home', 'honest', 'honor', 'hook', 'hope', 'horn', 'horse',
+  'hospital', 'host', 'hot', 'hotel', 'hour', 'house', 'how', 'huge', 'human',
+  'humor', 'hunt', 'hurry', 'hurt', 'hut',
+  'ice', 'icon', 'idea', 'ideal', 'identify', 'idle', 'if', 'ignore', 'ill',
+  'image', 'imagine', 'impact', 'improve', 'in', 'inch', 'include', 'income',
+  'indeed', 'index', 'indoor', 'infant', 'info', 'injury', 'ink', 'inner',
+  'input', 'insect', 'inside', 'insight', 'inspire', 'install', 'instead',
+  'instrument', 'insult', 'intend', 'interest', 'into', 'invent', 'invest',
+  'invite', 'iron', 'island', 'issue', 'it', 'item', 'its',
+  'jacket', 'jail', 'jam', 'jar', 'jaw', 'jazz', 'jeans', 'jet', 'jewel',
+  'job', 'join', 'joke', 'journey', 'joy', 'judge', 'juice', 'july', 'jump',
+  'june', 'jungle', 'junior', 'just',
+  'keen', 'keep', 'key', 'kick', 'kid', 'kill', 'kind', 'king', 'kiss',
+  'kitchen', 'kite', 'knee', 'knife', 'knock', 'know',
+  'lab', 'label', 'labor', 'lack', 'ladder', 'lady', 'lake', 'lamp', 'land',
+  'lane', 'language', 'lap', 'large', 'laser', 'last', 'late', 'laugh', 'law',
+  'lawn', 'layer', 'lazy', 'lead', 'leaf', 'league', 'lean', 'learn', 'least',
+  'leather', 'leave', 'lecture', 'left', 'leg', 'legal', 'lemon', 'lend',
+  'length', 'lens', 'lesson', 'let', 'letter', 'level', 'liberal', 'library',
+  'license', 'lie', 'life', 'lift', 'light', 'like', 'likely', 'limb', 'limit',
+  'line', 'link', 'lion', 'lip', 'liquid', 'list', 'listen', 'liter', 'little',
+  'live', 'load', 'loan', 'local', 'lock', 'log', 'lonely', 'long', 'look',
+  'loose', 'lose', 'loss', 'lost', 'lot', 'loud', 'love', 'low', 'loyal',
+  'luck', 'lunch', 'lung',
+  'machine', 'mad', 'magic', 'mail', 'main', 'major', 'make', 'male', 'mall',
+  'man', 'manage', 'manner', 'manual', 'many', 'map', 'march', 'mark', 'market',
+  'marry', 'mask', 'mass', 'master', 'match', 'mate', 'math', 'matter', 'may',
+  'maybe', 'mayor', 'meal', 'mean', 'measure', 'meat', 'media', 'medical',
+  'meet', 'melody', 'melt', 'member', 'memory', 'mental', 'mention', 'menu',
+  'mercy', 'mere', 'merit', 'mess', 'message', 'metal', 'method', 'middle',
+  'might', 'mild', 'mile', 'milk', 'mill', 'mind', 'mine', 'minor', 'minute',
+  'mirror', 'miss', 'mistake', 'mix', 'mode', 'model', 'modern', 'modest',
+  'moment', 'money', 'monkey', 'month', 'mood', 'moon', 'moral', 'more',
+  'morning', 'most', 'mother', 'motion', 'motor', 'mount', 'mouse', 'mouth',
+  'move', 'movie', 'much', 'mud', 'multiple', 'music', 'must', 'mutual', 'my',
+  'myself', 'mystery',
+  'nail', 'name', 'nap', 'narrow', 'nation', 'native', 'natural', 'nature',
+  'near', 'neat', 'necessary', 'neck', 'need', 'needle', 'negative', 'neglect',
+  'neighbor', 'neither', 'nerve', 'nest', 'net', 'network', 'neutral', 'never',
+  'new', 'news', 'next', 'nice', 'night', 'nine', 'no', 'noble', 'nod', 'noise',
+  'none', 'noon', 'nor', 'normal', 'north', 'nose', 'not', 'note', 'nothing',
+  'notice', 'notion', 'novel', 'now', 'nuclear', 'number', 'nurse', 'nut',
+  'oak', 'oasis', 'obey', 'object', 'observe', 'obtain', 'obvious', 'occasion',
+  'ocean', 'odd', 'of', 'off', 'offer', 'office', 'officer', 'often', 'oil',
+  'old', 'on', 'once', 'one', 'only', 'onto', 'open', 'opera', 'opinion',
+  'oppose', 'option', 'or', 'orange', 'orbit', 'order', 'ordinary', 'organ',
+  'origin', 'other', 'ought', 'our', 'out', 'outer', 'output', 'outside',
+  'oven', 'over', 'own', 'owner',
+  'pace', 'pack', 'page', 'pain', 'paint', 'pair', 'palace', 'pale', 'pan',
+  'panel', 'panic', 'paper', 'parade', 'parent', 'park', 'part', 'party', 'pass',
+  'past', 'path', 'patient', 'pattern', 'pause', 'pay', 'peace', 'peach',
+  'peak', 'pear', 'pen', 'pencil', 'people', 'pepper', 'perfect', 'perform',
+  'perhaps', 'period', 'permit', 'person', 'pet', 'phase', 'phone', 'photo',
+  'phrase', 'physical', 'piano', 'pick', 'picture', 'piece', 'pig', 'pilot',
+  'pin', 'pink', 'pipe', 'pitch', 'pity', 'place', 'plain', 'plan', 'plane',
+  'planet', 'plant', 'plate', 'play', 'pleasant', 'please', 'plenty', 'plot',
+  'plus', 'pocket', 'poem', 'poet', 'point', 'polar', 'police', 'policy',
+  'polite', 'pond', 'pool', 'poor', 'pop', 'popular', 'pork', 'port', 'pose',
+  'position', 'positive', 'possess', 'post', 'pot', 'pound', 'pour', 'powder',
+  'power', 'praise', 'pray', 'precise', 'predict', 'prefer', 'prepare',
+  'present', 'press', 'pressure', 'pretty', 'prevent', 'price', 'pride',
+  'priest', 'primary', 'prime', 'print', 'prior', 'prison', 'private', 'prize',
+  'probably', 'problem', 'process', 'produce', 'product', 'profile', 'profit',
+  'program', 'project', 'promise', 'prompt', 'proof', 'proper', 'propose',
+  'protect', 'proud', 'prove', 'provide', 'public', 'pull', 'pulse', 'pump',
+  'punch', 'punish', 'pupil', 'purchase', 'pure', 'purple', 'purpose', 'push',
+  'put', 'puzzle',
+  'quality', 'quarter', 'queen', 'question', 'quick', 'quiet', 'quite', 'quiz',
+  'quote',
+  'rabbit', 'race', 'radio', 'rail', 'rain', 'raise', 'rally', 'ram', 'range',
+  'rank', 'rapid', 'rare', 'rate', 'rather', 'raw', 'reach', 'react', 'read',
+  'ready', 'real', 'reason', 'rebel', 'recall', 'receive', 'recent', 'recipe',
+  'record', 'recover', 'red', 'reduce', 'refer', 'reflect', 'reform', 'refuse',
+  'regard', 'region', 'register', 'regret', 'regular', 'reject', 'relate',
+  'relax', 'release', 'relevant', 'relief', 'rely', 'remain', 'remark',
+  'remember', 'remind', 'remote', 'remove', 'rent', 'repair', 'repeat',
+  'replace', 'reply', 'report', 'represent', 'request', 'require', 'rescue',
+  'research', 'reserve', 'resist', 'resolve', 'respect', 'respond', 'rest',
+  'result', 'retain', 'retire', 'return', 'reveal', 'review', 'reward', 'rice',
+  'rich', 'ride', 'ridge', 'right', 'ring', 'rise', 'risk', 'river', 'road',
+  'roar', 'roast', 'rock', 'rocket', 'role', 'roll', 'roof', 'room', 'root',
+  'rope', 'rose', 'rough', 'round', 'route', 'row', 'royal', 'rub', 'rude',
+  'rug', 'rule', 'run', 'rural', 'rush',
+  'sad', 'safe', 'sail', 'salad', 'sale', 'salt', 'same', 'sample', 'sand',
+  'satellite', 'satisfy', 'sauce', 'save', 'say', 'scale', 'scan', 'scare',
+  'scene', 'scheme', 'school', 'science', 'scope', 'score', 'scout', 'scrap',
+  'screen', 'screw', 'script', 'sea', 'seal', 'search', 'season', 'seat',
+  'second', 'secret', 'section', 'secure', 'see', 'seed', 'seek', 'seem',
+  'select', 'sell', 'send', 'sense', 'sentence', 'separate', 'series',
+  'serious', 'serve', 'session', 'set', 'settle', 'seven', 'several', 'severe',
+  'shade', 'shadow', 'shake', 'shall', 'shame', 'shape', 'share', 'sharp',
+  'she', 'sheep', 'sheet', 'shelf', 'shell', 'shelter', 'shift', 'shine',
+  'ship', 'shirt', 'shock', 'shoe', 'shoot', 'shop', 'shore', 'short', 'shot',
+  'should', 'shoulder', 'shout', 'show', 'shower', 'shut', 'sick', 'side',
+  'sight', 'sign', 'signal', 'silent', 'silk', 'silly', 'silver', 'similar',
+  'simple', 'since', 'sing', 'single', 'sink', 'sir', 'sister', 'sit', 'site',
+  'situate', 'six', 'size', 'skate', 'sketch', 'ski', 'skill', 'skin', 'skirt',
+  'sky', 'sleep', 'slice', 'slide', 'slight', 'slim', 'slip', 'slope', 'slow',
+  'small', 'smart', 'smell', 'smile', 'smoke', 'smooth', 'snake', 'snow',
+  'so', 'soap', 'soccer', 'social', 'sock', 'soft', 'soil', 'solar', 'soldier',
+  'solid', 'solve', 'some', 'son', 'song', 'soon', 'sore', 'sort', 'soul',
+  'sound', 'soup', 'source', 'south', 'space', 'spare', 'speak', 'special',
+  'speech', 'speed', 'spell', 'spend', 'sphere', 'spill', 'spin', 'spirit',
+  'split', 'spoke', 'sport', 'spot', 'spread', 'spring', 'square', 'stable',
+  'staff', 'stage', 'stain', 'stair', 'stake', 'stand', 'star', 'stare',
+  'start', 'state', 'station', 'stay', 'steady', 'steak', 'steal', 'steam',
+  'steel', 'steep', 'steer', 'stem', 'step', 'stick', 'still', 'sting',
+  'stir', 'stock', 'stomach', 'stone', 'stop', 'store', 'storm', 'story',
+  'stove', 'straight', 'strange', 'stream', 'street', 'stress', 'stretch',
+  'strict', 'strike', 'string', 'strip', 'stroke', 'strong', 'struggle',
+  'student', 'studio', 'study', 'stuff', 'stupid', 'style', 'subject',
+  'submit', 'subtle', 'suburb', 'succeed', 'such', 'sudden', 'suffer',
+  'sugar', 'suggest', 'suit', 'summer', 'sun', 'super', 'supply', 'support',
+  'suppose', 'sure', 'surface', 'surprise', 'surround', 'survey', 'survive',
+  'suspect', 'swear', 'sweat', 'sweep', 'sweet', 'swim', 'swing', 'switch',
+  'symbol', 'system',
+  'table', 'tackle', 'tail', 'take', 'tale', 'talent', 'talk', 'tall', 'tank',
+  'tape', 'target', 'task', 'taste', 'tax', 'tea', 'teach', 'team', 'tear',
+  'technical', 'tell', 'temper', 'temple', 'tend', 'tennis', 'tent', 'term',
+  'terrible', 'test', 'text', 'than', 'thank', 'that', 'the', 'their', 'them',
+  'theme', 'then', 'theory', 'there', 'these', 'they', 'thick', 'thin',
+  'thing', 'think', 'third', 'this', 'those', 'though', 'thought', 'thousand',
+  'threat', 'three', 'throat', 'through', 'throw', 'thumb', 'thus', 'ticket',
+  'tide', 'tie', 'tight', 'tiger', 'time', 'tin', 'tiny', 'tip', 'tire', 'tired',
+  'title', 'to', 'toast', 'today', 'toe', 'together', 'toilet', 'token',
+  'told', 'tomato', 'tomorrow', 'tone', 'tongue', 'tonight', 'too', 'tool',
+  'tooth', 'top', 'topic', 'total', 'touch', 'tough', 'tour', 'toward',
+  'towel', 'tower', 'town', 'toy', 'trace', 'track', 'trade', 'traffic',
+  'trail', 'train', 'transfer', 'trap', 'travel', 'tray', 'treat', 'tree',
+  'trend', 'trial', 'tribe', 'trick', 'trip', 'troop', 'trouble', 'truck',
+  'true', 'trunk', 'trust', 'truth', 'try', 'tube', 'tune', 'turn', 'twice',
+  'twin', 'two', 'type', 'typical',
+  'ugly', 'umbrella', 'uncle', 'under', 'undo', 'uniform', 'union', 'unit',
+  'unite', 'universe', 'unknown', 'unless', 'until', 'up', 'upon', 'upper',
+  'upset', 'urban', 'urge', 'us', 'use', 'used', 'useful', 'usual', 'utility',
+  'vacation', 'vain', 'valid', 'valley', 'value', 'van', 'variety', 'various',
+  'vary', 'vast', 'vegetable', 'vehicle', 'verb', 'very', 'vessel', 'veteran',
+  'via', 'victim', 'victory', 'video', 'view', 'village', 'violin', 'virtual',
+  'virus', 'visa', 'vision', 'visit', 'visual', 'vital', 'vivid', 'voice',
+  'volume', 'vote',
+  'wage', 'wait', 'wake', 'walk', 'wall', 'wander', 'want', 'war', 'warm',
+  'warn', 'wash', 'waste', 'watch', 'water', 'wave', 'way', 'weak', 'wealth',
+  'weapon', 'wear', 'weather', 'web', 'wedding', 'week', 'weekend', 'weigh',
+  'welcome', 'well', 'west', 'wet', 'whale', 'what', 'wheat', 'wheel', 'when',
+  'where', 'which', 'while', 'whisper', 'white', 'who', 'whole', 'whom',
+  'whose', 'why', 'wide', 'wife', 'wild', 'will', 'win', 'wind', 'window',
+  'wine', 'wing', 'winner', 'winter', 'wipe', 'wire', 'wise', 'wish', 'with',
+  'within', 'without', 'witness', 'wolf', 'woman', 'wonder', 'wood', 'wool',
+  'word', 'work', 'world', 'worry', 'worth', 'would', 'wound', 'wrap', 'wrist',
+  'write', 'wrong',
+  'yard', 'year', 'yellow', 'yes', 'yesterday', 'yet', 'yield', 'you', 'young',
+  'your', 'youth',
+  'xenon', 'xray',
+  'zero', 'zone', 'zoo',
+];
 
-const W6 = `abroad absent absolute absorb abstract academy accent accept access accident account accuse achieve acquire across action active activity actual addition address adequate adjust admire admit adopt adore adult advance advice advise affair affect afford afraid after again against agency agent agree agreement ahead airline airport alarm album alert alike alive allow almost alone along aloud alpha already also alter although always amaze amount analysis ancient anger angle angry animal announce another answer anxiety apart appeal appear apple apply appoint approach approve arch area argue arise army around arrange arrest arrive arrow article artist ashamed aside asleep aspect assist assume assure athlete atlas atmosphere atom attach attack attempt attend attitude attract audience august author autumn available average avoid awake award aware away awful
-banana band bank barrier base basement basic basket bath battle beach beam bean bear beard beast beat beauty because become beef beer before began begin behalf behave behind belief bell belong below belt bench bend beneath benefit beside best better between beyond bible bike bill billion bind bird birth bite bitter black blade blame blank blast blend bless blind block blood blow blue board boast boat body boil bold bolt bomb bond bone bonus book boost boot border boring born borrow boss both bottle bottom bought bound bowl brain branch brand brave bread break breath breeze brick bridge brief bright bring broad broke brook brother brown brush bubble bucket budget build building bulb bulk bullet bunch burden burn burst bury business busy butter button buyer
-cabin cable cake call calm camera camp candy cannot canvas capable capacity capital captain capture carbon card care career careful cargo carpet carry cart case cash castle catch cattle cause cave ceiling celebrate cell center central century ceremony certain chain chair chalk chance change channel chaos chapter charge charity charm chart chase cheap check cheese chemical chest chicken chief child chip choice choose church circle citizen city civil claim class classic clause clay clean clear clerk clever click client climate climb clinic clock close cloth cloud club clue coach coal coast coat code coffee coin cold college colony color column combat combine come comfort comic command comment common community company compare compete complete complex component computer concept concern concert conclude condition conduct conference confirm conflict congress connect consent consider consist constant contact contain content contest context control conversation convert cook cool cope copy core corn corner correct cost cotton couch cough could count county couple courage course court cover crack craft crash crazy cream create credit creek crew crime crisis critic cross crowd crown crucial cruel culture cure curious current curtain curve custom cycle
-daily damage dance danger dark data date daughter dawn dead deal dear death debate debt decade decide decision declare deep deer defeat defend define degree delay delete delight deliver demand democracy deny depend deposit desert design desire desk despite detail detect determine develop device devote dialogue diary diet differ difficult digital dinner direct dirt discover discuss disease dish display distance distinct district dive divide doctor document dollar domain door double doubt down dozen draft drag drain drama draw dream dress drift drill drink drive drop drug drum duck due duke dull dump during dust duty
-eager early earn earth ease east easy echo economy edge editor education effect effort eight either elbow elder elect element elephant elite else email emerge emotion empire employ empty enable enemy energy enforce engage engine english enjoy enough ensure enter entire entry envelope environment episode equal equip error escape essay essential establish estate estimate ethics europe even evening event every evidence evil exact exam examine example exceed except exchange excite excuse executive exercise exist exit expand expect expense experience expert explain explore export expose express extend extra extreme
-face fact factor fade fail fair faith fall false fame family famous fancy farm fashion fast fate father fault favor fear feast feature federal feel feet fellow fence ferry fever field fierce fifteen fifth fifty fight figure file fill film final finance find fine finger finish fire firm first fiscal fish five flag flame flash flat flavor fleet flesh flight float flock flood floor flour flow flower fluid focus fold folk follow fond food fool foot force foreign forest forget form formal format former forth fortune forum forward found frame france free freedom freeze french fresh friend front frost fruit fuel full function fund funny furniture further future
-gain galaxy gallery game garden gate gather gave gear gender general genius gentle gesture ghost giant gift girl give given glad glance glass gleam glide global glory glove glow goal goat gold golden golf gone good govern grab grace grade grain grand grant grape graph grasp grass grateful grave gray great green greet grew grid grief grin grip grocery ground group grow growth guard guess guest guide guilt guitar gulf
-habit hair half hall hand handle hang happen happy hard harm hate have hawk head heal health healthy hear heart heat heaven heavy height held hell hello help here hero hers hide high highway hill hint hire history hobby hold hole holiday hollow holy home honest honor hook hope horizon horn horse hospital host hotel hour house however huge human humor hundred hunt hurry hurt husband
-icon idea ideal identify idle ignore image imagine impact imply import important impose improve inch incident include income indeed index indicate industry infant inform initial injury inner input insect inside insight insist inspire install instance instead instrument insult intact intend intense interest internal internet interpret interval interview into introduce invent invest invite involve iron island issue item itself
-jacket jail january japan jazz jean jeep jewel join joint joke journal journey joy judge juice july jump june junior jury just justice
-keen keep kick kill kind king kiss kitchen knee knew knife knock know known label labor lack ladder lady lake lamp land landscape language large last late laugh launch lawn lawyer layer lead leader leaf league lean learn least leather leave lecture left legal lemon lend length less lesson letter level liberal liberty library license life lift light like likely limb limit line link lion liquid list listen literature little live load loan local locate lock logic lonely long look loose lord lose loss lost loud love loyal luck lunch
-machine magazine magic mail main major make male mall manage manner many march mark market marriage marry mass master match mate material math matter maybe mayor meal mean measure meat media medical meet member memory mental mention menu mere merit merry message metal method metre middle might mild mile milk mill mind mine minister minor minute miracle mirror miss mission mistake mode model modern modest moment money monitor monkey month mood moon moral more morning most mother motion motor mount mountain mouse mouth move movie much music must mutual myth
-nail name narrow nation national native natural nature near nearly necessary neck need needle negative neighbor neither nerve nest network neutral never news next nice night nine noble nobody noise none noon normal north nose nothing notice notion novel nuclear number nurse
-object oblige observe obtain obvious occasion occupy occur ocean offer office officer official often oil once only onto open operate opinion opponent opportunity oppose option orange order organ origin other outcome outer output outside over overcome owe own owner
-pace pack page pain paint pair palace pale panel panic paper parade parent park part particular partly partner party pass passage past path patient pattern pause pay peace peak pear pencil people pepper perfect perform perhaps period permanent permit person personal phase phone photo phrase physical piano pick picnic picture piece pilot pink pioneer pipe pitch pity place plain plan plane planet plant plastic plate platform play pleasant please pleasure plenty plot plus pocket poem poet poetry point police policy political poll pond pool poor popular population port portion portrait pose position positive possess possible post potato pound pour powder power practical practice praise pray precise predict prefer prepare presence present president press pressure pretty prevent previous price pride priest primary prime prince principal principle print prior prison private prize probably problem procedure process produce product profession profit program progress project promise prompt proof proper property propose prospect protect proud prove provide public pull pulse pump punch punish pupil pure purpose purse push
-quality quantity quarter queen question quick quiet quite rabbit race rack radio rail rain raise range rank rapid rare rate rather ratio reach read ready real realize really reason rebel receive recent reckon recognize record reduce refer reflect reform refuse regard region regular reign reject relate relation relax release relief religion rely remain remark remember remind remote remove render rent repair repeat replace reply report represent republic request require rescue research reserve resist resolve resort resource respect respond response rest restaurant result retain retire return reveal revenue review revolution reward rice rich ride rifle right ring rise risk river road roar roast rock rocket role roll roof room root rope rose rough round route royal rude ruin rule rural rush rust
-sacred safe sail saint salad sale salt same sample sand satisfy sauce save scale scarce scene scheme school science scope score scrap scream screen season seat second secret section secure seed seek seem seize select self sell send senior sense sentence separate september series serious serve service session settle seven several severe shade shadow shake shall shame shape share sharp sheep sheet shelf shell shelter shift shine ship shirt shock shoe shoot shop shore short should shoulder shout show shower shut shy sick side sight sign signal silence silk silly silver similar simple since sing single sink sister site situation skill skin skirt sky slave sleep slice slide slight slim slip slope slow small smart smell smile smoke smooth snake snow soap social society sofa soft soil solar soldier sole solid solve some song soon sorry sort soul sound soup source south space spare speak special species specific speech speed spell spend sphere spirit spite split spoil spoke spoon sport spot spread spring square stable staff stage stair stand star start state station stay steady steal steam steel steep steer step stick still sting stock stomach stone stood stop store storm story stove straight strange strategy stream street strength stress stretch strict strike string strip stroke strong structure struggle student studio study stuff stupid style subject submit substance succeed success such sudden suffer sugar suggest suit summer super supply support suppose sure surface surprise surround survey survive suspect swallow swan swap swear sweat sweep sweet swell swim swing switch symbol system
-table tail take tale talk tall tank tape target task taste teach team tear technical teeth tell temperature temple tend tender tennis tent term terrible test text than thank that their them theme themselves then theory there these they thick thin thing think third this those though thought thousand thread threat three throat through throw thumb thursday thus ticket tide tie tight till time tiny tip tire title toast tobacco today toe together toilet told tomato tomorrow tone tongue tonight too took tool tooth top topic total touch tough tour toward tower town trace track trade traffic trail train transfer transport travel treat tree trend trial tribe trick tried trip troop trouble truck true trunk trust truth try tube tuesday tune tunnel turn twelve twenty twice twin type typical
-ugly ultimate unable uncle under understand union unit unite university unless until upon upper upset urban urge used useful usual usually vacation valley valuable value variety various vary vast vegetable vehicle venture verb very vessel veteran victim victory view village vine violent virtue virus visible vision visit visitor vital voice volume vote
-wage wait wake walk wall wander want warm warn wash waste watch water wave weak wealth weapon wear weather week weep weigh weight welcome well west what wheel when where which while whisper white whole whom whose why wide widow wife wild will wind window wine wing winner winter wipe wire wise wish with within without witness wolf woman wonder wood wool word work world worry worse worth would wound wrap write writer wrong
-yard year yellow yield young youth zero zone zoom`;
+const WORD_SET = new Set(WORDS);
 
-const W7 = `abandon ability about above abroad absent absolute absorb abstract academy accent accept access accident account accuse achieve acquire across action active activity actual addition address adequate adjust admire admit adopt adore adult advance advice advise affair affect afford afraid after again against agency agent agree agreement ahead airline airport alarm album alert alike alive allow almost alone along aloud alpha already also alter although always amaze amount analysis ancient anger angle angry animal announce another answer anxiety apart appeal appear apple apply appoint approach approve arch area argue arise army around arrange arrest arrive arrow article artist ashamed aside asleep aspect assist assume assure athlete atlas atmosphere atom attach attack attempt attend attitude attract audience august author autumn available average avoid awake award aware away awful
-background bacteria balance banana barrier basement basket battle beach beauty because become before began begin behalf behave behind belief belong below benefit beside better between beyond billion birth bitter black blank blast blend bless blind block blood board boast bonus boost border boring borrow bottle bottom bought bound brain branch brand brave bread break breath breeze brick bridge brief bright bring broad broke brook brother brown brush bubble bucket budget building bullet burden business butter button
-cabin cable camera camp canal candy cannot canvas capable capacity capital captain capture carbon career careful cargo carpet carry castle catch cattle cause ceiling celebrate center central century ceremony certain chain chair chalk chance change channel chaos chapter charge charity charm chart chase cheap check cheese chemical chest chicken chief child choice choose church circle citizen civil claim classic clause clean clear clerk clever click client climate climb clinic close cloth cloud coach coast coffee collar college colony color column combat combine comfort comic command comment common community company compare compete complete complex component computer concept concern concert conclude condition conduct conference confirm conflict congress connect consent consider consist constant contact contain content contest context control conversation convert corner correct cotton couch cough count county couple courage course court cover crack craft crash crazy cream create credit creek crime crisis critic cross crowd crown crucial cruel culture curious current curtain custom
-daily damage dance danger daughter debate decade decide decision declare defeat defend define degree delay delete delight deliver demand democracy depend deposit desert design desire despite detail detect determine develop device devote dialogue differ difficult digital dinner direct discover discuss disease display distance distinct district divide doctor document dollar domain double doubt dozen draft drain drama dream dress drift drill drink drive drop drug during
-eager early earn earth economy editor education effect effort either elbow elder elect element elephant elite email emerge emotion empire employ empty enable enemy energy enforce engage engine english enjoy enough ensure enter entire entry envelope environment episode equal equip error escape essay essential establish estate estimate ethics europe evening event every evidence evil exact exam examine example exceed except exchange excite excuse executive exercise exhaust exhibit exist expand expect expense experience expert explain explore export expose express extend extra extreme
-factor failure fairly family famous fancy fashion father fault favor fear feast feature federal fellow fence ferry fever field fierce fifteen fifth fifty fight figure final finance finger finish firm first fiscal flame flash flavor fleet flesh flight float flock flood floor flour flower fluid focus folder follow fond food fool foot force foreign forest forget formal format former forth fortune forum forward found frame france free freedom freeze french fresh friend front frost fruit fuel full function fund funny further future
-galaxy gallery garden gather gender general genius gentle gesture ghost giant glance glass global glory glove goal golden golf govern grade grain grand grant grape graph grasp grass grateful grave great green greet grief grocery ground group grow growth guard guess guest guide guilt guitar
-habit handle happen happy harbor hard harm harvest hate have hawk head heal health healthy hear heart heat heaven heavy height hello help here hero hide high highway hill hint hire history hobby hold hole holiday hollow holy home honest honor hook hope horizon horn horse hospital host hotel hour house however huge human humor hundred hunt hurry hurt husband
-icon idea ideal identify ignore image imagine impact imply import important impose improve incident include income indeed index indicate industry infant inform initial injury inner input insect inside insight insist inspire install instance instead instrument insult intact intend intense interest internal internet interpret interval interview introduce invent invest invite involve island issue itself
-jacket january journey journal joy judge juice july jump june junior justice keen keep kick kill kind king kiss kitchen knee knew knife knock know known label labor lack ladder lady lake lamp land landscape language large last late laugh launch lawn lawyer layer lead leader leaf league lean learn least leather leave lecture left legal lemon lend length less lesson letter level liberal liberty library license life lift light like likely limb limit line link lion liquid list listen literature little live load loan local locate lock logic lonely long look loose lord lose loss lost loud love loyal luck lunch
-machine magazine magic main major make manage manner march mark market marriage marry mass master match mate material math matter maybe mayor meal mean measure meat media medical meet member memory mental mention menu merit merry message metal method metre middle might mild mile milk mill mind mine minister minor minute miracle mirror miss mission mistake mode model modern modest moment money monitor monkey month mood moon moral more morning most mother motion motor mount mountain mouse mouth move movie much music must mutual myth
-nail name narrow nation national native natural nature near nearly necessary neck need needle negative neighbor neither nerve nest network neutral never news next nice night nine noble nobody noise none noon normal north nose nothing notice notion novel nuclear number nurse
-object oblige observe obtain obvious occasion occupy occur ocean offer office officer official often oil once only onto open operate opinion opponent opportunity oppose option orange order organ origin other outcome outer output outside over overcome owe own owner
-pace pack page pain paint pair palace pale panel panic paper parade parent park part particular partly partner party pass passage past path patient pattern pause pay peace peak pear pencil people pepper perfect perform perhaps period permanent permit person personal phase phone photo phrase physical piano pick picnic picture piece pilot pink pioneer pipe pitch pity place plain plan plane planet plant plastic plate platform play pleasant please pleasure plenty plot plus pocket poem poet poetry point police policy political poll pond pool poor popular population port portion portrait pose position positive possess possible post potato pound pour powder power practical practice praise pray precise predict prefer prepare presence present president press pressure pretty prevent previous price pride priest primary prime prince principal principle print prior prison private prize probably problem procedure process produce product profession profit program progress project promise prompt proof proper property propose prospect protect proud prove provide public pull pulse pump punch punish pupil pure purpose purse push
-quality quantity quarter queen question quick quiet quite rabbit race radio rail rain raise range rank rapid rare rate rather ratio reach read ready real realize really reason rebel receive recent reckon recognize record reduce refer reflect reform refuse regard region regular reign reject relate relation relax release relief religion rely remain remark remember remind remote remove render rent repair repeat replace reply report represent republic request require rescue research reserve resist resolve resort resource respect respond response rest restaurant result retain retire return reveal revenue review revolution reward rice rich ride rifle right ring rise risk river road roar roast rock rocket role roll roof room root rope rose rough round route royal rude ruin rule rural rush rust
-sacred safe sail saint salad sale salt same sample sand satisfy sauce save scale scarce scene scheme school science scope score scrap scream screen season seat second secret section secure seed seek seem seize select self sell send senior sense sentence separate september series serious serve service session settle seven several severe shade shadow shake shall shame shape share sharp sheep sheet shelf shell shelter shift shine ship shirt shock shoe shoot shop shore short should shoulder shout show shower shut shy sick side sight sign signal silence silk silly silver similar simple since sing single sink sister site situation skill skin skirt sky slave sleep slice slide slight slim slip slope slow small smart smell smile smoke smooth snake snow soap social society sofa soft soil solar soldier sole solid solve some song soon sorry sort soul sound soup source south space spare speak special species specific speech speed spell spend sphere spirit spite split spoil spoke spoon sport spot spread spring square stable staff stage stair stand star start state station stay steady steal steam steel steep steer step stick still sting stock stomach stone stood stop store storm story stove straight strange strategy stream street strength stress stretch strict strike string strip stroke strong structure struggle student studio study stuff stupid style subject submit substance succeed success such sudden suffer sugar suggest suit summer super supply support suppose sure surface surprise surround survey survive suspect swallow swan swap swear sweat sweep sweet swell swim swing switch symbol system
-table tail take tale talk tall tank tape target task taste teach team tear technical teeth tell temperature temple tend tender tennis tent term terrible test text than thank that their them theme themselves then theory there these they thick thin thing think third this those though thought thousand thread threat three throat through throw thumb thursday thus ticket tide tie tight till time tiny tip tire title toast tobacco today toe together toilet told tomato tomorrow tone tongue tonight too took tool tooth top topic total touch tough tour toward tower town trace track trade traffic trail train transfer transport travel treat tree trend trial tribe trick tried trip troop trouble truck true trunk trust truth try tube tuesday tune tunnel turn twelve twenty twice twin type typical
-ugly ultimate unable uncle under understand union unit unite university unless until upon upper upset urban urge used useful usual usually vacation valley valuable value variety various vary vast vegetable vehicle venture verb very vessel veteran victim victory view village vine violent virtue virus visible vision visit visitor vital voice volume vote
-wage wait wake walk wall wander want warm warn wash waste watch water wave weak wealth weapon wear weather week weep weigh weight welcome well west what wheel when where which while whisper white whole whom whose why wide widow wife wild will wind window wine wing winner winter wipe wire wise wish with within without witness wolf woman wonder wood wool word work world worry worse worth would wound wrap write writer wrong
-yard year yellow yield young youth zero zone zoom`;
-
-export const WORDS = new Set(
-  (W3 + ' ' + W4 + ' ' + W5 + ' ' + W6 + ' ' + W7).split(/\s+/).filter(Boolean).map((w) => w.toUpperCase()),
-);
-
-/** True when `word` (any case) is in the wordbook. */
+/** True when the word is in the list and at least 3 letters long. */
 export function isWord(word) {
-  return word.length >= 3 && WORDS.has(word.toUpperCase());
+  return word.length >= 3 && WORD_SET.has(word.toLowerCase());
 }
 
-/** Wordbook words formable from `letters` (array), optionally starting with `start`. */
-export function findWords(letters, start = null) {
-  const counts = {};
-  for (const ch of letters) counts[ch] = (counts[ch] || 0) + 1;
-  const out = [];
-  for (const w of WORDS) {
-    if (start && w[0] !== start) continue;
-    if (w.length > letters.length) continue;
-    const need = {};
-    let ok = true;
-    for (const ch of w) {
-      need[ch] = (need[ch] || 0) + 1;
-      if (need[ch] > (counts[ch] || 0)) { ok = false; break; }
-    }
-    if (ok) out.push(w);
+/** Letter score of one tile (star tiles double it at scoring time). */
+export function letterValue(letter) {
+  return LETTER_VALUES[letter.toUpperCase()] ?? 1;
+}
+
+/**
+ * Count how many times each letter appears in a string, as a Map.
+ * Used to test whether a word can be spelled from the rack.
+ */
+export function letterCounts(text) {
+  const counts = new Map();
+  for (const ch of text.toUpperCase()) {
+    counts.set(ch, (counts.get(ch) ?? 0) + 1);
   }
-  return out.sort((a, b) => b.length - a.length || a.localeCompare(b));
+  return counts;
+}
+
+/** True when every letter of `word` is covered by the rack's letters. */
+export function canSpell(word, rackLetters) {
+  const need = letterCounts(word);
+  const have = letterCounts(rackLetters.join(''));
+  for (const [ch, n] of need) {
+    if ((have.get(ch) ?? 0) < n) return false;
+  }
+  return true;
+}
+
+/**
+ * All list words that start with `startLetter` and can be spelled from the
+ * rack. Longest first, so hints and quest picks feel generous.
+ * With a null rack, any word starting with the letter counts (used only
+ * for the deal fallback, which then builds a rack around that word).
+ */
+export function playableWords(startLetter, rackLetters) {
+  const start = startLetter ? startLetter.toUpperCase() : null;
+  const found = [];
+  for (const w of WORDS) {
+    if (start && !w.startsWith(start.toLowerCase())) continue;
+    if (rackLetters && !canSpell(w, rackLetters)) continue;
+    found.push(w);
+  }
+  found.sort((a, b) => b.length - a.length || a.localeCompare(b));
+  return found;
+}
+
+/** Pick a quest word: a playable word of at least 4 letters if one exists. */
+export function pickQuestWord(startLetter, rackLetters) {
+  const options = playableWords(startLetter, rackLetters).filter((w) => w.length >= 4);
+  if (options.length === 0) return null;
+  return options[Math.floor(Math.random() * Math.min(options.length, 8))];
 }
