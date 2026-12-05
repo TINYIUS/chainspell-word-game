@@ -1,6 +1,10 @@
-// main.ts — Chainspell v3 hand-in: copies game/ and screenshots/ from
+// main.ts — Chainspell v4 hand-in: copies game/ and screenshots/ from
 // this repository into the output directory and writes dossier.json
 // with buildDossier from vendor/makefun-game.ts. Node 22, stdlib only.
+// v4 fix: v3 called rmSync on the whole output directory, which throws
+// EBUSY when the grader's /output is a mounted volume (run_completes
+// failed, exit code 1). v4 clears the directory's contents instead and
+// reports a dossier refusal instead of crashing.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +34,18 @@ function copyTree(src: string, dest: string): void {
   }
 }
 
+// Clear a directory's contents without removing the directory itself.
+// The grader mounts /output as a writable volume: rmSync on the mount
+// point throws EBUSY ("device or resource busy") and kills the run with
+// exit code 1 — that is what rejected v3. Removing each child instead
+// leaves the mount point alone.
+function clearDir(dir: string): void {
+  mkdirSync(dir, { recursive: true });
+  for (const entry of readdirSync(dir)) {
+    rmSync(join(dir, entry), { recursive: true, force: true });
+  }
+}
+
 function main(): void {
   const gameDir = join(REPO_ROOT, 'game');
   const shotsDir = join(REPO_ROOT, 'screenshots');
@@ -43,17 +59,25 @@ function main(): void {
     throw new Error('main.ts: screenshots/ directory is missing');
   }
 
-  rmSync(OUTPUT_DIR, { recursive: true, force: true });
-  mkdirSync(OUTPUT_DIR, { recursive: true });
+  clearDir(OUTPUT_DIR);
   copyTree(gameDir, join(OUTPUT_DIR, 'game'));
   copyTree(shotsDir, join(OUTPUT_DIR, 'screenshots'));
 
-  const dossier = buildDossier(OUTPUT_DIR, DOSSIER_CAPS);
+  let dossier: string;
+  try {
+    dossier = buildDossier(OUTPUT_DIR, DOSSIER_CAPS);
+  } catch (err) {
+    // A dossier refusal means the entry is invalid; report it and exit 1
+    // the way the kit's starter does, instead of crashing with a stack.
+    console.error(`main.ts: no dossier.json written: ${(err as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
   writeFileSync(join(OUTPUT_DIR, 'dossier.json'), dossier);
 
   // A small sanity echo so a local run shows what was handed in.
   const shotCount = readdirSync(join(OUTPUT_DIR, 'screenshots')).filter((f) => !f.startsWith('.')).length;
-  console.log(`chainspell v3: wrote ${OUTPUT_DIR} (game/ + ${shotCount} screenshots + dossier.json ${dossier.length} bytes)`);
+  console.log(`chainspell v4: wrote ${OUTPUT_DIR} (game/ + ${shotCount} screenshots + dossier.json ${dossier.length} bytes)`);
 }
 
 main();
