@@ -1,54 +1,59 @@
-// Chainspell — a word-chain game entry for make.fun (Node 22, standard library only).
-// The game is this directory's game/ folder, plain static files a desktop
-// browser loads offline (game/index.html, no library and no network request),
-// and this program hands it in. It copies game/ and screenshots/ from beside
-// this file to /output and writes /output/dossier.json, the summary the judge
-// reads, with the vendored make.fun library. Chainspell: spell words from an
-// 8-letter rack; every word after the first must start with the last letter
-// of the word before it, played tiles bloom back as fresh letters, the chain
-// multiplier grows in tiers (x2 Kindled, x3 Blazing, x4 Inferno), the Rune
-// tile doubles a letter, and three quests per game pay bonus points. Score
-// 150 points in 120 seconds to become Chain Master. Screenshots in
-// screenshots/ are real renders of the game's own code (the first by name
-// is the cover).
-//
-// Serve it locally with a static server over game/, then open index.html.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// main.ts — Chainspell v3 hand-in: copies game/ and screenshots/ from
+// this repository into the output directory and writes dossier.json
+// with buildDossier from vendor/makefun-game.ts. Node 22, stdlib only.
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
+import { buildDossier } from './vendor/makefun-game.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const REPO_ROOT = dirname(fileURLToPath(import.meta.url));
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(out, { recursive: true });
-if (!existsSync(join(here, 'game', 'index.html'))) {
-  throw new Error('Chainspell: game/index.html is missing — the game page must sit at game/\'s root');
-}
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
-
-// The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
-// scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
-// files, in all, or a path under game/ over 1000 bytes).
-const caps: DossierCaps = {
+const DOSSIER_CAPS = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
-try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-} catch (err) {
-  if (err instanceof DossierError) {
-    console.error(`main.ts: no dossier.json written: ${err.message}`);
-    process.exitCode = 1;
-  } else {
-    throw err;
+
+function copyTree(src: string, dest: string): void {
+  mkdirSync(dest, { recursive: true });
+  for (const entry of readdirSync(src)) {
+    const from = join(src, entry);
+    const to = join(dest, entry);
+    if (statSync(from).isDirectory()) {
+      copyTree(from, to);
+    } else {
+      cpSync(from, to);
+    }
   }
 }
+
+function main(): void {
+  const gameDir = join(REPO_ROOT, 'game');
+  const shotsDir = join(REPO_ROOT, 'screenshots');
+  if (!existsSync(gameDir) || !statSync(gameDir).isDirectory()) {
+    throw new Error('main.ts: game/ directory is missing from the repository');
+  }
+  if (!existsSync(join(gameDir, 'index.html'))) {
+    throw new Error('main.ts: game/index.html is missing');
+  }
+  if (!existsSync(shotsDir)) {
+    throw new Error('main.ts: screenshots/ directory is missing');
+  }
+
+  rmSync(OUTPUT_DIR, { recursive: true, force: true });
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  copyTree(gameDir, join(OUTPUT_DIR, 'game'));
+  copyTree(shotsDir, join(OUTPUT_DIR, 'screenshots'));
+
+  const dossier = buildDossier(OUTPUT_DIR, DOSSIER_CAPS);
+  writeFileSync(join(OUTPUT_DIR, 'dossier.json'), dossier);
+
+  // A small sanity echo so a local run shows what was handed in.
+  const shotCount = readdirSync(join(OUTPUT_DIR, 'screenshots')).filter((f) => !f.startsWith('.')).length;
+  console.log(`chainspell v3: wrote ${OUTPUT_DIR} (game/ + ${shotCount} screenshots + dossier.json ${dossier.length} bytes)`);
+}
+
+main();
