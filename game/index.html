@@ -3,101 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chainspell — a word-chain game</title>
-<link rel="icon" href="data:,">
+<title>Chainspell — the word-chain game</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div id="app">
-
-  <!-- How to play / title screen (also the cover screenshot) -->
-  <section id="screen-howto" class="screen">
-    <div class="card">
-      <h1 class="logo">⛓ CHAINSPELL</h1>
-      <p class="tagline">Spell a word. Its last letter starts the next one. Keep the chain alive — and chase the quests.</p>
-      <div class="rules">
-        <h2>How to play</h2>
-        <ol>
-          <li><b>Spell words</b> from your 8-letter rack — click tiles or type. Words are 3+ letters.</li>
-          <li><b>The chain rule:</b> after your first word, every word must <b>start with the last letter</b> of the word before it. <span class="demo">CAT → TIGER → RAIN</span></li>
-          <li><b>Chain tiers:</b> an unbroken chain pays more every link — <b>×2 at chain 3 (Kindled), ×3 at 5 (Blazing), ×4 at 8 (Inferno)</b>. End words in friendly letters to keep the multiplier.</li>
-          <li><b>★ Rune tile:</b> one glowing tile in your rack is worth <b>double its letter</b>. Build your word around it — or save it for a big chain-tier word.</li>
-          <li><b>Quests:</b> each game deals <b>3 quests</b> (a 6-letter word, a rare J/Q/X/Z, a chain of 4…). Finish one for <b>bonus points</b> and the next quest appears.</li>
-          <li><b>Bloom:</b> played tiles are replaced with fresh letters — the chain letter always blooms back into your rack.</li>
-          <li><b>Score:</b> the preview under the tray prices every word <b>before</b> you submit. Reach <b>150 points in 120 seconds</b> to become Chain Master.</li>
-        </ol>
-        <p class="controls"><b>Controls:</b> type or click letters · <kbd>Enter</kbd> submit · <kbd>Backspace</kbd> undo · <kbd>Esc</kbd> clear · <kbd>H</kbd> hint (3 per game) · <kbd>S</kbd> shuffle</p>
-      </div>
-      <button id="btn-start" class="big-btn">Start weaving →</button>
-      <p class="foot">Original word game · no network · sound on 🔊</p>
-    </div>
-  </section>
-
-  <!-- Play screen -->
-  <section id="screen-play" class="screen hidden">
-    <header class="hud">
-      <div class="hud-box"><span class="hud-label">TIME</span><span id="hud-time" class="hud-val">2:00</span></div>
-      <div class="hud-box"><span class="hud-label">SCORE</span><span id="hud-score" class="hud-val">0</span><span id="hud-target" class="hud-sub">/ 150</span></div>
-      <div class="hud-box"><span class="hud-label">CHAIN</span><span id="hud-chain" class="hud-val">×1</span><span id="hud-tier" class="hud-sub">—</span></div>
-      <div class="hud-box"><span class="hud-label">WORDS</span><span id="hud-words" class="hud-val">0</span></div>
-    </header>
-    <div id="target-bar"><div id="target-fill"></div></div>
-
-    <div id="chain-banner">
-      <span id="chain-prompt">First word: any word, 3+ letters.</span>
-      <span id="chain-letter" class="chain-letter hidden"></span>
-    </div>
-
-    <div id="quest-bar">
-      <span id="quest-label" class="quest-label">QUEST 1/3</span>
-      <span id="quest-text" class="quest-text">—</span>
-      <span id="quest-bonus" class="quest-bonus"></span>
-    </div>
-
-    <div id="tray" class="tray" aria-label="current word"></div>
-    <div id="preview" class="preview"></div>
-    <div id="feedback" class="feedback">Spell your first word!</div>
-
-    <div id="rack" class="rack" aria-label="letter rack"></div>
-
-    <div class="actions">
-      <button id="btn-submit" class="btn primary">Submit ⏎</button>
-      <button id="btn-clear" class="btn">Clear</button>
-      <button id="btn-shuffle" class="btn">Shuffle (S)</button>
-      <button id="btn-hint" class="btn">Hint (H) · <span id="hint-count">3</span></button>
-    </div>
-
-    <div class="side">
-      <div class="panel">
-        <h3>Word log</h3>
-        <ol id="word-log" class="word-log"><li class="empty">No words yet — start the chain!</li></ol>
-      </div>
-      <div class="panel">
-        <h3>Best word</h3>
-        <p id="best-word" class="best-word">—</p>
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">&#9670;</span>
+      <div>
+        <h1>CHAINSPELL</h1>
+        <p class="tagline">Spell it. Link it. Keep the chain alive.</p>
       </div>
     </div>
-  </section>
-
-  <!-- End screen -->
-  <section id="screen-end" class="screen hidden">
-    <div class="card">
-      <h1 id="end-title">Time!</h1>
-      <p id="end-grade" class="grade">—</p>
-      <div class="results">
-        <div class="res"><span class="res-label">Final score</span><span id="end-score" class="res-val">0</span></div>
-        <div class="res"><span class="res-label">Words spelled</span><span id="end-words" class="res-val">0</span></div>
-        <div class="res"><span class="res-label">Longest chain</span><span id="end-chain" class="res-val">0</span></div>
-        <div class="res"><span class="res-label">Quests done</span><span id="end-quests" class="res-val">0/3</span></div>
-        <div class="res"><span class="res-label">Best word</span><span id="end-best" class="res-val">—</span></div>
+    <div class="stats" id="stats">
+      <div class="stat"><span class="stat-label">SCORE</span><span class="stat-value" id="score">0</span></div>
+      <div class="stat"><span class="stat-label">BEST</span><span class="stat-value" id="best">0</span></div>
+      <div class="stat"><span class="stat-label">LEVEL</span><span class="stat-value" id="level">1</span></div>
+      <div class="stat wide"><span class="stat-label">TIME</span>
+        <span class="stat-value" id="time">2:00</span>
+        <span class="timebar"><span id="timefill"></span></span>
       </div>
-      <ol id="end-log" class="word-log"></ol>
-      <button id="btn-again" class="big-btn">Play again ↻</button>
-      <p class="foot">Tip: long words and long chains pay best — a 6-letter word on chain ×5 is worth a fortune. Quests pay too: finish all 3 for up to +65.</p>
+      <button id="soundBtn" class="icon-btn" type="button" title="Sound on/off (M)">&#9834;</button>
     </div>
-  </section>
+  </header>
 
+  <div id="feverBanner" class="fever-banner hidden" aria-live="polite">
+    FEVER TIME — double points! <span id="feverLeft"></span>s
+  </div>
+
+  <main id="board">
+    <section id="chainPanel" class="panel">
+      <h2>THE CHAIN</h2>
+      <div id="chainStrip" class="chain-strip">
+        <span class="chain-empty">Play your first word to start the chain.</span>
+      </div>
+      <div id="nextLetter" class="next-letter">
+        <span class="next-label">NEXT WORD MUST START WITH</span>
+        <span class="next-big" id="chainLetter">?</span>
+        <span class="next-hint" id="chainHint">any letter — open the chain!</span>
+      </div>
+      <div id="quest" class="quest hidden">
+        <span class="quest-label">QUEST WORD</span>
+        <span class="quest-word" id="questWord">—</span>
+        <span class="quest-bonus">+60 pts</span>
+      </div>
+    </section>
+
+    <section id="playPanel" class="panel">
+      <div id="comboRow" class="combo-row">
+        <span class="combo-label">COMBO</span>
+        <span class="combo-flames" id="comboFlames" aria-label="combo meter"></span>
+        <span class="combo-value" id="comboValue">x1.0</span>
+        <span class="combo-note" id="comboNote">5 in a row ignites FEVER (2x points)</span>
+      </div>
+
+      <div id="wordBar" class="word-bar" aria-live="polite">
+        <span id="wordText" class="word-text">Type or tap letters…</span>
+        <span id="wordScore" class="word-score"></span>
+      </div>
+
+      <div id="rack" class="rack" role="group" aria-label="letter rack"></div>
+
+      <div id="actions" class="actions">
+        <button id="submitBtn" class="btn primary" type="button">SPELL IT &#9166;</button>
+        <button id="clearBtn" class="btn" type="button">Clear &#9003;</button>
+        <button id="shuffleBtn" class="btn" type="button">Shuffle (S)</button>
+        <button id="hintBtn" class="btn" type="button">Hint (H) <span id="hintCount">3 left</span></button>
+      </div>
+
+      <div id="message" class="message" aria-live="polite"></div>
+      <div id="popupLayer" class="popup-layer"></div>
+    </section>
+
+    <aside id="logPanel" class="panel">
+      <h2>WORDS PLAYED</h2>
+      <ol id="wordLog" class="word-log"></ol>
+      <p class="log-empty" id="logEmpty">No words yet — your chain will grow here.</p>
+    </aside>
+  </main>
+
+  <footer id="howtoStrip">
+    <strong>HOW TO PLAY:</strong>
+    Spell a word from the rack &rarr; its <b>last letter</b> starts the next word.
+    Chain words without a miss to raise your <b>combo</b> — 5 in a row ignites <b>FEVER</b> (double points).
+    Long words, rare letters and <b>star tiles</b> (x2) pay more. Spell the <b>quest word</b> for +60.
+    <span class="keys">Keys: type letters &middot; Enter = spell &middot; Backspace = undo &middot; S = shuffle &middot; H = hint &middot; M = sound</span>
+  </footer>
 </div>
+
+<div id="menuOverlay" class="overlay">
+  <div class="overlay-card">
+    <div class="logo-mark" aria-hidden="true">&#9670;</div>
+    <h2 class="overlay-title">CHAINSPELL</h2>
+    <p class="overlay-sub">The word-chain game — every word hands you its last letter.</p>
+    <div class="rules">
+      <div class="rule"><span class="rule-num">1</span><p><b>Spell a word</b> from the 9-letter rack — click tiles or type. 3 letters or more.</p></div>
+      <div class="rule"><span class="rule-num">2</span><p><b>Link the chain:</b> each new word must start with the last letter of the one before it.</p></div>
+      <div class="rule"><span class="rule-num">3</span><p><b>Grow your combo.</b> Every word in a row raises the multiplier — 5 in a row ignites <b>FEVER</b> for double points.</p></div>
+      <div class="rule"><span class="rule-num">4</span><p><b>Chase bonuses:</b> star tiles pay double, long words pay extra, and the quest word pays <b>+60</b>. Level up every 150 pts for +8 seconds.</p></div>
+    </div>
+    <p class="overlay-goal">120 seconds. How long can you keep the chain alive?</p>
+    <button id="startBtn" class="btn primary big" type="button">START PLAYING &#9654;</button>
+    <p class="overlay-keys">Enter = spell &middot; Backspace = undo &middot; S = shuffle &middot; H = hint &middot; M = sound</p>
+  </div>
+</div>
+
+<div id="endOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <div class="logo-mark" aria-hidden="true">&#9670;</div>
+    <h2 class="overlay-title">TIME'S UP!</h2>
+    <p class="overlay-sub" id="endRank">Chain Master</p>
+    <div class="end-score"><span id="endScore">0</span><span class="end-score-label">points</span></div>
+    <p id="newBest" class="new-best hidden">&#9733; NEW BEST SCORE! &#9733;</p>
+    <div class="end-stats">
+      <div><span class="end-num" id="endWords">0</span><span class="end-cap">words spelled</span></div>
+      <div><span class="end-num" id="endBestCombo">0</span><span class="end-cap">best combo</span></div>
+      <div><span class="end-num" id="endLongest">—</span><span class="end-cap">longest word</span></div>
+      <div><span class="end-num" id="endBest">0</span><span class="end-cap">best score</span></div>
+    </div>
+    <button id="againBtn" class="btn primary big" type="button">PLAY AGAIN &#8635;</button>
+    <p class="overlay-keys">Tip: keep the chain going — a miss resets your combo to zero.</p>
+  </div>
+</div>
+
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
