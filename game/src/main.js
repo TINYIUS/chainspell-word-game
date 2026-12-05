@@ -1,83 +1,155 @@
-// Chainspell — wiring: buttons, keyboard, rack clicks, screens, and a small
-// window hook the screenshot driver uses to stage states.
-import { Game } from './game.js';
-import { findWords } from './words.js';
-import { QUEST_POOL } from './quests.js';
-import * as view from './render.js';
+// main.js — Chainspell v3 bootstrap: state, input wiring, clock loop,
+// and the ?shot= demo states used for screenshots.
+'use strict';
 
-const params = new URLSearchParams(location.search);
-const seed = params.has('seed') ? Number(params.get('seed')) : undefined;
-const game = new Game(seed);
+import {
+  newGame, startGame, pickTile, unpickTile, clearWord, submitWord,
+  shuffle, useHint, tick,
+} from './game.js';
+import { render, showScorePopup, shakeBoard, flashScore } from './render.js';
+import { setMuted, isMuted } from './audio.js';
+import { applyShot } from './shots.js';
 
-// Rack clicks (event delegation: tiles are re-rendered every refresh).
-document.getElementById('rack').addEventListener('click', (e) => {
-  const tile = e.target.closest('.tile');
-  if (!tile || tile.classList.contains('used')) return;
-  game.sound.unlock();
-  game.pick(Number(tile.dataset.index));
-});
+const state = newGame();
+let clockId = null;
 
-document.getElementById('btn-start').addEventListener('click', () => game.start());
-document.getElementById('btn-again').addEventListener('click', () => game.start());
-document.getElementById('btn-submit').addEventListener('click', () => game.submit());
-document.getElementById('btn-clear').addEventListener('click', () => game.clear());
-document.getElementById('btn-shuffle').addEventListener('click', () => game.shuffle());
-document.getElementById('btn-hint').addEventListener('click', () => game.hint());
-
-document.addEventListener('keydown', (e) => {
-  if (document.getElementById('screen-play').classList.contains('hidden')) {
-    if (e.key === 'Enter' && !document.getElementById('screen-howto').classList.contains('hidden')) game.start();
-    return;
-  }
-  if (e.key === 'Enter') game.submit();
-  else if (e.key === 'Backspace') { e.preventDefault(); game.backspace(); }
-  else if (e.key === 'Escape') game.clear();
-  else if (e.key === 'h' || e.key === 'H') game.hint();
-  else if (e.key === 's' || e.key === 'S') game.shuffle();
-  else if (/^[a-zA-Z]$/.test(e.key)) game.typeLetter(e.key.toUpperCase());
-});
-
-// Screenshot hook: stage a state from the console / Playwright, e.g.
-// __chainspell.demo('play') spells a word, __chainspell.demo('end') shows
-// results. The demo fixes the quest order so the shots tell one story:
-// Rune quest first, then the 6-letter quest, then chain ×4.
-function demoQuests() {
-  const byId = Object.fromEntries(QUEST_POOL.map((q) => [q.id, q]));
-  game.quests = [byId.rune, byId.long, byId.chain4];
-  game.questIndex = 0;
-  game.questsDone = 0;
+function startClock() {
+  stopClock();
+  clockId = setInterval(() => {
+    tick(state);
+    render(state);
+    if (state.phase === 'over') stopClock();
+  }, 1000);
 }
 
-window.__chainspell = {
-  game,
-  demo(kind) {
-    if (kind === 'play') {
-      game.start();
-      game.stopTimerForShot();
-      demoQuests();
-      const word = findWords(game.rack.tiles, null)[0] || 'CAT';
-      for (const ch of word) game.typeLetter(ch);
-      view.feedback('Spell your first word!', '');
-    } else if (kind === 'chain') {
-      game.start();
-      game.stopTimerForShot();
-      demoQuests();
-      game.playWordForShot('CAT');
-      game.playWordForShot('TIGER');
-      game.markRuneForShot('R');
-      game.stageWordForShot('RAIN');
-    } else if (kind === 'end') {
-      game.start();
-      game.stopTimerForShot();
-      demoQuests();
-      game.playWordForShot('CAT');
-      game.playWordForShot('TIGER');
-      game.markRuneForShot('R');
-      game.playWordForShot('RAIN');
-      game.playWordForShot('NIGHT');
-      game.playWordForShot('TEMPLE');
-      game.end();
+function stopClock() {
+  if (clockId !== null) {
+    clearInterval(clockId);
+    clockId = null;
+  }
+}
+
+function playAgain() {
+  startGame(state);
+  startClock();
+  render(state);
+}
+
+function onSubmit() {
+  const before = state.score;
+  const result = submitWord(state);
+  if (result.ok) {
+    showScorePopup(state);
+    if (state.score !== before) flashScore();
+  } else {
+    shakeBoard();
+  }
+  render(state);
+}
+
+function onTileClick(event) {
+  const btn = event.target.closest('.tile');
+  if (!btn) return;
+  const id = Number(btn.dataset.tileId);
+  if (state.picked.includes(id)) {
+    unpickTile(state, id);
+  } else {
+    pickTile(state, id);
+  }
+  render(state);
+}
+
+function onKeyDown(event) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const key = event.key;
+  if (state.phase === 'menu' && (key === 'Enter' || key === ' ')) {
+    event.preventDefault();
+    playAgain();
+    return;
+  }
+  if (state.phase === 'over' && key === 'Enter') {
+    event.preventDefault();
+    playAgain();
+    return;
+  }
+  if (state.phase !== 'playing') return;
+  if (/^[a-zA-Z]$/.test(key)) {
+    const letter = key.toUpperCase();
+    const tile = state.rack.find((t) => t.letter === letter && !state.picked.includes(t.id));
+    if (tile) {
+      pickTile(state, tile.id);
+      render(state);
     }
-    game.refresh();
-  },
-};
+    return;
+  }
+  switch (key) {
+    case 'Enter':
+      event.preventDefault();
+      onSubmit();
+      break;
+    case 'Backspace':
+      event.preventDefault();
+      unpickTile(state);
+      render(state);
+      break;
+    case 'Escape':
+      clearWord(state);
+      render(state);
+      break;
+    case 's':
+    case 'S':
+      shuffle(state);
+      render(state);
+      break;
+    case 'h':
+    case 'H':
+      useHint(state);
+      render(state);
+      break;
+    case 'm':
+    case 'M':
+      toggleSound();
+      break;
+    default:
+      break;
+  }
+}
+
+function toggleSound() {
+  setMuted(!isMuted());
+  document.getElementById('soundBtn').classList.toggle('muted', isMuted());
+  document.getElementById('soundBtn').title = isMuted() ? 'Sound off — press M to turn on' : 'Sound on/off (M)';
+}
+
+function wire() {
+  document.getElementById('rack').addEventListener('click', onTileClick);
+  document.getElementById('submitBtn').addEventListener('click', onSubmit);
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    clearWord(state);
+    render(state);
+  });
+  document.getElementById('shuffleBtn').addEventListener('click', () => {
+    shuffle(state);
+    render(state);
+  });
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    useHint(state);
+    render(state);
+  });
+  document.getElementById('startBtn').addEventListener('click', playAgain);
+  document.getElementById('againBtn').addEventListener('click', playAgain);
+  document.getElementById('soundBtn').addEventListener('click', toggleSound);
+  document.addEventListener('keydown', onKeyDown);
+}
+
+// Exposed for local testing and screenshot tooling only.
+window.__chainspell = { state, playAgain, submitWord, startGame };
+
+wire();
+render(state);
+
+// ?shot=howto|play|fever|end — scripted demo states for screenshots.
+const shot = new URLSearchParams(location.search).get('shot');
+if (shot) {
+  applyShot(shot, state, { startClock, render });
+}
