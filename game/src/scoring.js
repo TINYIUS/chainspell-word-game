@@ -1,39 +1,66 @@
-// Chainspell — scoring: letter values, a length multiplier, a chain
-// multiplier that grows in tiers with every unbroken link, and the Rune
-// tile, whose letter is worth double.
-import { LETTER_VALUES } from './config.js';
+// scoring.js — Chainspell v3 points: letter values, chain bonus,
+// combo multiplier, fever doubling, length bonus and levels.
+'use strict';
 
-/** Chain tiers: the longer the unbroken chain, the bigger the multiplier. */
-export function chainTier(chainLength) {
-  if (chainLength >= 8) return { mult: 4, name: 'Inferno' };
-  if (chainLength >= 5) return { mult: 3, name: 'Blazing' };
-  if (chainLength >= 3) return { mult: 2, name: 'Kindled' };
-  return { mult: 1, name: 'Sparking' };
+import { letterValue } from './words.js';
+
+export const COMBO_FEVER_AT = 5; // combo hits 5 -> fever starts
+export const FEVER_SECONDS = 12; // fever lasts this long
+export const LEVEL_EVERY = 150; // points per level
+export const LEVEL_TIME_BONUS = 8; // seconds added on level up
+export const QUEST_BONUS = 60; // points for spelling the quest word
+export const HINT_COST = 10; // points a hint costs
+
+/** Combo multiplier: x1.0, x1.25, x1.5 ... capped at x3. */
+export function comboMultiplier(combo) {
+  return Math.min(3, 1 + 0.25 * Math.max(0, combo - 1));
 }
 
-/** Base points of a word: sum of letter values × length multiplier. */
-export function basePoints(word, runeLetter = null) {
-  let sum = 0;
-  let runeDoubled = false;
-  for (const ch of word) {
-    let value = LETTER_VALUES[ch] || 1;
-    // The Rune tile doubles its letter, once per word.
-    if (runeLetter && ch === runeLetter && !runeDoubled) {
-      value *= 2;
-      runeDoubled = true;
-    }
-    sum += value;
-  }
-  const mult = word.length <= 3 ? 1 : word.length === 4 ? 1.5 : 2;
-  return Math.round(sum * mult);
+/** Length bonus: long words pay extra. */
+export function lengthBonus(word) {
+  if (word.length >= 7) return 15;
+  if (word.length >= 5) return 5;
+  return 0;
 }
 
 /**
- * Full points for playing `word` as the `chainLength`-th word in a row.
- * `runeLetter` is the letter on the Rune tile, when the word uses it.
+ * Score one played word.
+ * base = sum of letter values (star tiles count double) + length bonus
+ * total = base x combo multiplier x fever(2) + chain link bonus
+ * Returns { total, base, letterSum, lengthBonus, chainBonus, multiplier, fever }.
  */
-export function scoreWord(word, chainLength, runeLetter = null) {
-  const base = basePoints(word, runeLetter);
-  const { mult, name } = chainTier(chainLength);
-  return { base, mult, tier: name, bonus: base * (mult - 1), total: base * mult };
+export function scoreWord(word, usedTiles, combo, chainLength, feverOn) {
+  let letterSum = 0;
+  for (const tile of usedTiles) {
+    letterSum += letterValue(tile.letter) * (tile.star ? 2 : 1);
+  }
+  const lenBonus = lengthBonus(word);
+  const base = letterSum + lenBonus;
+  const multiplier = comboMultiplier(combo) * (feverOn ? 2 : 1);
+  const chainBonus = 5 * Math.max(0, chainLength - 1);
+  const total = Math.round(base * multiplier) + chainBonus;
+  return {
+    total,
+    base,
+    letterSum,
+    lengthBonus: lenBonus,
+    chainBonus,
+    multiplier,
+    fever: feverOn,
+  };
+}
+
+/** Level from total score: level 1 at 0-149, level 2 at 150-299, ... */
+export function levelFor(score) {
+  return Math.floor(score / LEVEL_EVERY) + 1;
+}
+
+/** Rank title shown on the end screen, by final score. */
+export function rankTitle(score) {
+  if (score >= 400) return 'Chain Master';
+  if (score >= 300) return 'Word Wizard';
+  if (score >= 200) return 'Chain Champion';
+  if (score >= 120) return 'Word Weaver';
+  if (score >= 60) return 'Apprentice Speller';
+  return 'Letter Learner';
 }
